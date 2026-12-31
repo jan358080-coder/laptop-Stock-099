@@ -25,8 +25,7 @@
       content: "";
       position: fixed;
       inset: 0;
-      background: linear-gradient(180deg, rgba(240, 250, 252, 0.72) 0%, rgba(226, 243, 247, 0.84) 100%);
-      backdrop-filter: blur(2px);
+      background: linear-gradient(180deg, rgba(226, 245, 248, 0.42) 0%, rgba(215, 240, 245, 0.55) 100%);
       z-index: -1;
       pointer-events: none;
     }
@@ -66,33 +65,33 @@
   </style>
 </head>
 <body class="bg-methom text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+  <header class="sticky top-0 z-20 bg-white/85 backdrop-blur border-b border-teal-700/20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img src="./bg-methom.jpg" alt="meThom PC Store" onerror="this.style.display='none'" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-white" />
+        <img src="./bg-methom.jpg" alt="meThom PC Store" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover object-left-top border border-teal-700/20 bg-white" />
         <div>
           <h1 class="text-xl font-bold text-slate-900 leading-tight">គ្រប់គ្រងស្តុក Laptop</h1>
-          <p id="syncStatus" class="text-xs text-slate-500">រួចរាល់ (Local Browser)</p>
+          <p id="syncStatus" class="text-xs text-emerald-700">រួចរាល់ (Local Browser)</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <select id="bgPreset" onchange="handleBgPresetChange()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-medium">
+        <select id="bgPreset" onchange="handleBgPresetChange()" class="px-3 py-2 rounded-xl border border-teal-700/30 bg-white/95 text-slate-700 text-xs font-medium">
           <option value="methom">BG: meThom Store</option>
           <option value="gradient">BG: Gradient ទន់</option>
           <option value="dark">BG: Dark Slate</option>
           <option value="custom">BG: រូបភាពផ្ទាល់...</option>
         </select>
-        <button type="button" onclick="openModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+        <button type="button" onclick="openModal()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">
           + បន្ថែម Laptop
         </button>
-        <button type="button" onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">
+        <button type="button" onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white border border-teal-700/25 text-teal-900 text-sm font-medium">
           Export JSON
         </button>
-        <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium cursor-pointer">
+        <label class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white border border-teal-700/25 text-teal-900 text-sm font-medium cursor-pointer">
           Import JSON
           <input type="file" accept="application/json" onchange="importJSON(event)" class="hidden" />
         </label>
-        <button type="button" onclick="loadFromSheet(true)" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-medium">
+        <button type="button" onclick="loadFromSheet(true)" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-600/25 text-emerald-800 text-sm font-medium">
           Sync Sheet
         </button>
       </div>
@@ -101,26 +100,26 @@
 
   <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white/95 backdrop-blur rounded-2xl border border-slate-200/90 p-4">
-        <p class="text-xs text-slate-500">ចំនួនម៉ូដែល</p>
+      <div class="bg-white/90 backdrop-blur rounded-2xl border border-teal-700/30 p-4 shadow-sm">
+        <p class="text-xs text-slate-600">ចំនួនម៉ូដែល</p>
         <p id="kpiModels" class="text-2xl font-bold text-slate-900 mt-1">0</p>
       </div>
-      <div class="bg-white/95 backdrop-blur rounded-2xl border border-slate-200/90 p-4">
-        <p class="text-xs text-slate-500">ចំនួនគ្រឿងសរុប</p>
+      <div class="bg-white/90 backdrop-blur rounded-2xl border border-teal-700/30 p-4 shadow-sm">
+        <p class="text-xs text-slate-600">ចំនួនគ្រឿងសរុប</p>
         <p id="kpiQty" class="text-2xl font-bold text-slate-900 mt-1">0 គ្រឿង</p>
       </div>
-      <div class="bg-white/95 backdrop-blur rounded-2xl border border-slate-200/90 p-4">
-        <p class="text-xs text-slate-500">តម្លៃស្តុកសរុប</p>
+      <div class="bg-white/90 backdrop-blur rounded-2xl border border-teal-700/30 p-4 shadow-sm">
+        <p class="text-xs text-slate-600">តម្លៃស្តុកសរុប</p>
         <p id="kpiValue" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
       </div>
-      <div class="bg-white/95 backdrop-blur rounded-2xl border border-slate-200/90 p-4">
-        <p class="text-xs text-slate-500">ជិតអស់ / អស់ស្តុក</p>
+      <div class="bg-white/90 backdrop-blur rounded-2xl border border-teal-700/30 p-4 shadow-sm">
+        <p class="text-xs text-slate-600">ជិតអស់ / អស់ស្តុក</p>
         <p id="kpiAlert" class="text-2xl font-bold text-amber-600 mt-1">0</p>
       </div>
     </section>
 
-    <section class="bg-white/95 backdrop-blur rounded-2xl border border-slate-200/90 p-4 flex flex-col sm:flex-row gap-3">
-      <input id="searchInput" type="text" oninput="renderCards()" placeholder="ស្វែងរក Brand, Model, Specs..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+    <section class="bg-white/90 backdrop-blur rounded-2xl border border-teal-700/30 p-4 flex flex-col sm:flex-row gap-3 shadow-sm">
+      <input id="searchInput" type="text" oninput="renderCards()" placeholder="ស្វែងរក Brand, Model, Specs..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
       <select id="statusFilter" onchange="renderCards()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-sm bg-white">
         <option value="ALL">ស្ថានភាពទាំងអស់</option>
         <option value="IN_STOCK">មានស្តុក</option>
@@ -132,8 +131,8 @@
     <section id="cardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
   </main>
 
-  <footer class="mt-10 bg-white/90 backdrop-blur border-t border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+  <footer class="mt-10 bg-white/90 backdrop-blur border-t border-teal-700/20">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
       <span>+855 09393-2018 / 09969-1624</span>
       <span>F.B meThom-Tech.com</span>
       <span>#12, St. 326, Sangkat Pshar Doeum Kor, Khan Toul Kok, Phnom Penh</span>
@@ -189,7 +188,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">បោះបង់</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">រក្សាទុក</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">រក្សាទុក</button>
         </div>
       </form>
     </div>
@@ -304,8 +303,8 @@
       if (!el) return;
       const map = {
         neutral: 'text-slate-500',
-        syncing: 'text-indigo-600',
-        ok: 'text-emerald-600',
+        syncing: 'text-teal-700',
+        ok: 'text-emerald-700',
         error: 'text-rose-600'
       };
       el.className = `text-xs font-medium ${map[tone] || map.neutral}`;
@@ -365,12 +364,12 @@
       grid.innerHTML = list.map((item) => {
         const st = getStatus(Number(item.qty || 0));
         return `
-          <article class="bg-white/95 backdrop-blur text-slate-900 rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between gap-4" data-id="${escapeHtml(item.id)}">
+          <article class="bg-white/95 backdrop-blur text-slate-900 rounded-2xl border border-teal-700/25 p-5 flex flex-col justify-between gap-4 shadow-sm" data-id="${escapeHtml(item.id)}">
             <div>
               ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.model)}" class="w-full h-44 object-cover rounded-xl mb-3 bg-slate-100" onerror="this.style.display='none'" />` : ''}
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <p class="text-xs font-semibold text-indigo-600 uppercase">${escapeHtml(item.brand)}</p>
+                  <p class="text-xs font-semibold text-teal-700 uppercase">${escapeHtml(item.brand)}</p>
                   <h3 class="text-lg font-bold text-slate-900">${escapeHtml(item.model)}</h3>
                 </div>
                 <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${st.cls}">${st.label}</span>
@@ -388,7 +387,7 @@
                 </div>
               </div>
               <div class="flex gap-2">
-                <button type="button" onclick="editItem('${escapeHtml(item.id)}')" class="flex-1 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">កែសម្រួល</button>
+                <button type="button" onclick="editItem('${escapeHtml(item.id)}')" class="flex-1 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold">កែសម្រួល</button>
                 <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">លុប</button>
               </div>
             </div>
