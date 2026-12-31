@@ -9,9 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'Kantumruy Pro', sans-serif;
-    }
+    body { font-family: 'Kantumruy Pro', sans-serif; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
@@ -113,4 +111,332 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">កំណត់ចំណាំ</label>
-          <input id="note" type="text"
+          <input id="note" type="text" placeholder="ធានា ឬពណ៌" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">បោះបង់</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">រក្សាទុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxo0tJi3sozO273WvW_UE3VghvALeYDXnvofl5Tns_j_EzSo0EIaQ6YoeJH8mjSUo_P/exec';
+    const AUTO_SYNC_ON_LOAD = false;
+    const STORAGE_KEY = 'laptop_stock_dashboard_v2';
+
+    const defaultItems = [
+      { id: 'LP-1', brand: 'Dell', model: 'G15 5511', specs: 'i7 / 16GB / 512GB SSD / RTX 3050', price: 780, qty: 4, condition: 'មួយទឹក (Used)', note: 'ស្អាត តេស្តរួច' },
+      { id: 'LP-2', brand: 'Apple', model: 'MacBook Air M3', specs: 'M3 / 16GB / 512GB SSD', price: 1199, qty: 2, condition: 'ថ្មី (New)', note: 'ធានា 1 ឆ្នាំ' }
+    ];
+
+    let inventory = loadLocalInventory();
+    let isDirty = false;
+    let syncQueue = Promise.resolve();
+    let syncTimer = null;
+
+    function normalizeItem(item, idx = 0) {
+      return {
+        id: String(item?.id || ('LP-' + (idx + 1) + '-' + Date.now())),
+        brand: String(item?.brand || '').trim(),
+        model: String(item?.model || '').trim(),
+        specs: String(item?.specs || '').trim(),
+        price: Math.max(0, Number(item?.price || 0) || 0),
+        qty: Math.max(0, Math.floor(Number(item?.qty || 0) || 0)),
+        condition: String(item?.condition || 'ថ្មី (New)').trim(),
+        note: String(item?.note || '').trim()
+      };
+    }
+
+    function loadLocalInventory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            return parsed.map((it, i) => normalizeItem(it, i));
+          }
+        }
+      } catch (_) {}
+      return defaultItems.map((it, i) => normalizeItem(it, i));
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+      } catch (_) {}
+    }
+
+    function setSyncStatus(text, tone = 'neutral') {
+      const el = document.getElementById('syncStatus');
+      if (!el) return;
+      const map = {
+        neutral: 'text-slate-500',
+        syncing: 'text-indigo-600',
+        ok: 'text-emerald-600',
+        error: 'text-rose-600'
+      };
+      el.className = `text-xs font-medium ${map[tone] || map.neutral}`;
+      el.textContent = text;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getStatus(qty) {
+      if (qty <= 0) return { code: 'OUT_OF_STOCK', label: 'អស់ស្តុក', cls: 'bg-rose-100 text-rose-700' };
+      if (qty <= 2) return { code: 'LOW_STOCK', label: 'ជិតអស់', cls: 'bg-amber-100 text-amber-700' };
+      return { code: 'IN_STOCK', label: 'មានស្តុក', cls: 'bg-emerald-100 text-emerald-700' };
+    }
+
+    function updateKPIs() {
+      const totalModels = inventory.length;
+      const totalQty = inventory.reduce((s, i) => s + Number(i.qty || 0), 0);
+      const totalValue = inventory.reduce((s, i) => s + Number(i.qty || 0) * Number(i.price || 0), 0);
+      const alertCount = inventory.filter((i) => Number(i.qty || 0) <= 2).length;
+
+      document.getElementById('kpiModels').textContent = totalModels;
+      document.getElementById('kpiQty').textContent = totalQty + ' គ្រឿង';
+      document.getElementById('kpiValue').textContent = '$' + totalValue.toLocaleString();
+      document.getElementById('kpiAlert').textContent = alertCount;
+    }
+
+    function renderCards() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filter = document.getElementById('statusFilter').value;
+      const grid = document.getElementById('cardGrid');
+
+      const list = inventory.filter((item) => {
+        const textOk = !q || [item.brand, item.model, item.specs, item.note].join(' ').toLowerCase().includes(q);
+        const st = getStatus(Number(item.qty || 0)).code;
+        const statusOk = filter === 'ALL' || st === filter;
+        return textOk && statusOk;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">មិនមានទិន្នន័យត្រូវនឹងការស្វែងរក</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map((item) => {
+        const st = getStatus(Number(item.qty || 0));
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between gap-4" data-id="${escapeHtml(item.id)}">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-xs font-semibold text-indigo-600 uppercase">${escapeHtml(item.brand)}</p>
+                  <h3 class="text-lg font-bold text-slate-900">${escapeHtml(item.model)}</h3>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${st.cls}">${st.label}</span>
+              </div>
+              <p class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 mt-3">${escapeHtml(item.specs)}</p>
+              <p class="text-xs text-slate-500 mt-2">${escapeHtml(item.condition)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xl font-bold text-slate-900">$${Number(item.price || 0).toLocaleString()}</span>
+                <div class="inline-flex items-center gap-2 bg-slate-100 rounded-xl p-1">
+                  <button type="button" onclick="changeQty('${escapeHtml(item.id)}', -1)" class="w-8 h-8 rounded-lg bg-white font-bold">-</button>
+                  <span class="w-7 text-center text-sm font-bold">${Number(item.qty || 0)}</span>
+                  <button type="button" onclick="changeQty('${escapeHtml(item.id)}', 1)" class="w-8 h-8 rounded-lg bg-white font-bold">+</button>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="editItem('${escapeHtml(item.id)}')" class="flex-1 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">កែសម្រួល</button>
+                <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">លុប</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function scheduleSync(delay = 350) {
+      isDirty = true;
+      saveLocal();
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(enqueueSync, delay);
+    }
+
+    function enqueueSync() {
+      if (!APPS_SCRIPT_URL) return;
+      const snapshot = JSON.parse(JSON.stringify(inventory));
+      syncQueue = syncQueue.then(async () => {
+        setSyncStatus('កំពុង Sync ទៅ Sheet...', 'syncing');
+        try {
+          const body = new URLSearchParams({ action: 'saveAll', items: JSON.stringify(snapshot) });
+          const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data || !data.ok) throw new Error(data?.error || 'Save failed');
+          if (JSON.stringify(inventory) === JSON.stringify(snapshot)) isDirty = false;
+          setSyncStatus('Sync ជាមួយ Sheet រួច', 'ok');
+        } catch (_) {
+          setSyncStatus('រក្សាក្នុង Browser (Sync Sheet មិនបាន)', 'error');
+        }
+      });
+    }
+
+    async function loadFromSheet(force = false) {
+      if (!APPS_SCRIPT_URL) return;
+      setSyncStatus('កំពុងទាញទិន្នន័យ...', 'syncing');
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=list`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.ok !== false && Array.isArray(data.items)) {
+          if (isDirty && !force) return;
+          inventory = data.items.map((it, i) => normalizeItem(it, i));
+          saveLocal();
+          updateKPIs();
+          renderCards();
+          setSyncStatus('ទិន្នន័យថ្មីពី Sheet', 'ok');
+          if (force) showToast('បាន Sync ពី Sheet');
+        }
+      } catch (_) {
+        setSyncStatus('ប្រើទិន្នន័យក្នុង Browser', 'neutral');
+        if (force) showToast('ទាញពី Sheet មិនបាន (ប្រើ Local)');
+      }
+    }
+
+    function changeQty(id, delta) {
+      const item = inventory.find((i) => String(i.id) === String(id));
+      if (!item) return;
+      item.qty = Math.max(0, Number(item.qty || 0) + delta);
+      updateKPIs();
+      renderCards();
+      scheduleSync();
+    }
+
+    function openModal() {
+      document.getElementById('modalTitle').textContent = 'បន្ថែម Laptop ថ្មី';
+      document.getElementById('editId').value = '';
+      document.getElementById('laptopForm').reset();
+      const m = document.getElementById('modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function editItem(id) {
+      const item = inventory.find((i) => String(i.id) === String(id));
+      if (!item) {
+        showToast('រកម៉ូដែលមិនឃើញ');
+        return;
+      }
+      document.getElementById('modalTitle').textContent = 'កែសម្រួល Laptop';
+      document.getElementById('editId').value = item.id;
+      document.getElementById('brand').value = item.brand;
+      document.getElementById('model').value = item.model;
+      document.getElementById('specs').value = item.specs;
+      document.getElementById('price').value = item.price;
+      document.getElementById('qty').value = item.qty;
+      document.getElementById('condition').value = item.condition;
+      document.getElementById('note').value = item.note || '';
+      const m = document.getElementById('modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function saveLaptop(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const entry = normalizeItem({
+        id: editId || ('LP-' + Date.now()),
+        brand: document.getElementById('brand').value,
+        model: document.getElementById('model').value,
+        specs: document.getElementById('specs').value,
+        price: document.getElementById('price').value,
+        qty: document.getElementById('qty').value,
+        condition: document.getElementById('condition').value,
+        note: document.getElementById('note').value
+      });
+
+      if (editId) {
+        const idx = inventory.findIndex((i) => String(i.id) === String(editId));
+        if (idx !== -1) inventory[idx] = entry;
+      } else {
+        inventory.unshift(entry);
+      }
+
+      saveLocal();
+      updateKPIs();
+      renderCards();
+      closeModal();
+      scheduleSync(200);
+      showToast(editId ? 'បានកែសម្រួលរួចរាល់' : 'បានបន្ថែមរួចរាល់');
+    }
+
+    function deleteItem(id) {
+      const item = inventory.find((i) => String(i.id) === String(id));
+      if (!item) return;
+      if (!confirm(`លុប ${item.brand} ${item.model}?`)) return;
+      inventory = inventory.filter((i) => String(i.id) !== String(id));
+      saveLocal();
+      updateKPIs();
+      renderCards();
+      scheduleSync(200);
+      showToast('បានលុប');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(inventory, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'laptop-inventory.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const arr = JSON.parse(ev.target.result);
+          if (!Array.isArray(arr)) throw new Error('Invalid');
+          inventory = arr.map((it, i) => normalizeItem(it, i));
+          saveLocal();
+          updateKPIs();
+          renderCards();
+          scheduleSync(200);
+          showToast('បាន Import');
+        } catch (_) {
+          alert('ឯកសារ JSON មិនត្រឹមត្រូវ');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateKPIs();
+      renderCards();
+      if (AUTO_SYNC_ON_LOAD) loadFromSheet();
+    });
+  </script>
+</body>
+</html>
