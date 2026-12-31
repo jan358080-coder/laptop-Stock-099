@@ -15,9 +15,10 @@
     }
 
     body.bg-methom {
+      background-color: #cdeff2;
       background-image: url("./bg-methom.jpg");
       background-size: cover;
-      background-position: center;
+      background-position: center top;
       background-repeat: no-repeat;
       background-attachment: fixed;
     }
@@ -25,22 +26,27 @@
       content: "";
       position: fixed;
       inset: 0;
-      background: linear-gradient(180deg, rgba(226, 245, 248, 0.42) 0%, rgba(215, 240, 245, 0.55) 100%);
+      background: linear-gradient(
+        180deg,
+        rgba(232, 249, 250, 0.22) 0%,
+        rgba(210, 241, 244, 0.32) 55%,
+        rgba(195, 234, 238, 0.42) 100%
+      );
       z-index: -1;
       pointer-events: none;
     }
 
     body.bg-gradient-soft {
       background:
-        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.14), transparent 40%),
-        linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+        radial-gradient(circle at 12% 10%, rgba(20, 184, 166, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.14), transparent 40%),
+        linear-gradient(180deg, #f0fdfa 0%, #e6f6f7 100%);
       background-attachment: fixed;
     }
 
     body.bg-dark-slate {
       background:
-        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.25), transparent 45%),
+        radial-gradient(circle at 15% 15%, rgba(20, 184, 166, 0.22), transparent 45%),
         radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.18), transparent 45%),
         #0f172a;
       color: #f8fafc;
@@ -57,70 +63,82 @@
       content: "";
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(3px);
+      background: rgba(15, 23, 42, 0.35);
       z-index: -1;
       pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      body.bg-methom,
+      body.bg-custom-img {
+        background-attachment: scroll;
+      }
     }
   </style>
 </head>
 <body class="bg-methom text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-20 bg-white/85 backdrop-blur border-b border-teal-700/20">
+  <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-teal-800/20 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img src="./bg-methom.jpg" alt="meThom PC Store" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover object-left-top border border-teal-700/20 bg-white" />
+        <img src="./bg-methom.jpg" alt="meThom PC Store" onerror="this.style.display='none'" class="w-14 h-12 rounded-xl object-cover object-left-top border border-teal-700/25 bg-white shadow-sm" />
         <div>
           <h1 class="text-xl font-bold text-slate-900 leading-tight">គ្រប់គ្រងស្តុក Laptop</h1>
-          <p id="syncStatus" class="text-xs text-emerald-700">រួចរាល់ (Local Browser)</p>
+          <p id="syncStatus" class="text-xs font-medium text-emerald-700 flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>រួចរាល់ (Local Browser)</span>
+          </p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <select id="bgPreset" onchange="handleBgPresetChange()" class="px-3 py-2 rounded-xl border border-teal-700/30 bg-white/95 text-slate-700 text-xs font-medium">
+        <select id="bgPreset" onchange="handleBgPresetChange()" class="px-3 py-2 rounded-lg border border-teal-700/30 bg-white/95 text-slate-800 text-xs font-semibold shadow-sm">
           <option value="methom">BG: meThom Store</option>
           <option value="gradient">BG: Gradient ទន់</option>
           <option value="dark">BG: Dark Slate</option>
           <option value="custom">BG: រូបភាពផ្ទាល់...</option>
         </select>
-        <button type="button" onclick="openModal()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">
+        <button type="button" onclick="openModal()" class="px-4 py-2 rounded-lg bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
           + បន្ថែម Laptop
         </button>
-        <button type="button" onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white border border-teal-700/25 text-teal-900 text-sm font-medium">
+        <button type="button" onclick="exportJSON()" class="px-3 py-2 rounded-lg bg-gradient-to-r from-teal-600/90 to-cyan-700/90 hover:from-teal-700 hover:to-cyan-800 text-white text-xs sm:text-sm font-medium shadow-sm">
           Export JSON
         </button>
-        <label class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white border border-teal-700/25 text-teal-900 text-sm font-medium cursor-pointer">
+        <label class="px-3 py-2 rounded-lg bg-gradient-to-r from-teal-600/90 to-cyan-700/90 hover:from-teal-700 hover:to-cyan-800 text-white text-xs sm:text-sm font-medium shadow-sm cursor-pointer">
           Import JSON
           <input type="file" accept="application/json" onchange="importJSON(event)" class="hidden" />
         </label>
-        <button type="button" onclick="loadFromSheet(true)" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-600/25 text-emerald-800 text-sm font-medium">
+        <button type="button" onclick="loadFromSheet(true)" class="px-3 py-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs sm:text-sm font-medium shadow-sm">
           Sync Sheet
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-5 flex-1">
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white/90 backdrop-blur rounded-2xl border border-teal-700/30 p-4 shadow-sm">
-        <p class="text-xs text-slate-600">ចំនួនម៉ូដែល</p>
-        <p id="kpiModels" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+      <div class="bg-white/88 backdrop-blur-sm rounded-xl border-2 border-teal-700/45 px-5 py-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-700">ចំនួនម៉ូដែល</p>
+        <p id="kpiModels" class="text-3xl font-bold text-slate-900 mt-1">0</p>
       </div>
-      <div class="bg-white/90 backdrop-blur rounded-2xl border border-teal-700/30 p-4 shadow-sm">
-        <p class="text-xs text-slate-600">ចំនួនគ្រឿងសរុប</p>
-        <p id="kpiQty" class="text-2xl font-bold text-slate-900 mt-1">0 គ្រឿង</p>
+      <div class="bg-white/88 backdrop-blur-sm rounded-xl border-2 border-teal-700/45 px-5 py-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-700">ចំនួនគ្រឿងសរុប</p>
+        <p id="kpiQty" class="text-3xl font-bold text-slate-900 mt-1">0 គ្រឿង</p>
       </div>
-      <div class="bg-white/90 backdrop-blur rounded-2xl border border-teal-700/30 p-4 shadow-sm">
-        <p class="text-xs text-slate-600">តម្លៃស្តុកសរុប</p>
-        <p id="kpiValue" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
+      <div class="bg-white/88 backdrop-blur-sm rounded-xl border-2 border-teal-700/45 px-5 py-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-700">តម្លៃស្តុកសរុប</p>
+        <p id="kpiValue" class="text-3xl font-bold text-slate-900 mt-1">$0</p>
       </div>
-      <div class="bg-white/90 backdrop-blur rounded-2xl border border-teal-700/30 p-4 shadow-sm">
-        <p class="text-xs text-slate-600">ជិតអស់ / អស់ស្តុក</p>
-        <p id="kpiAlert" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+      <div class="bg-white/88 backdrop-blur-sm rounded-xl border-2 border-teal-700/45 px-5 py-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-700">ជិតអស់ / អស់ស្តុក</p>
+        <p id="kpiAlert" class="text-3xl font-bold text-amber-600 mt-1">0</p>
       </div>
     </section>
 
-    <section class="bg-white/90 backdrop-blur rounded-2xl border border-teal-700/30 p-4 flex flex-col sm:flex-row gap-3 shadow-sm">
-      <input id="searchInput" type="text" oninput="renderCards()" placeholder="ស្វែងរក Brand, Model, Specs..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
-      <select id="statusFilter" onchange="renderCards()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-sm bg-white">
+    <section class="bg-white/92 backdrop-blur-sm rounded-xl border border-teal-700/35 p-2.5 flex flex-col sm:flex-row gap-2.5 shadow-sm">
+      <div class="flex-1 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200">
+        <span class="text-slate-400 text-sm">🔍</span>
+        <input id="searchInput" type="text" oninput="renderCards()" placeholder="ស្វែងរក Brand, Model, Specs..." class="w-full bg-transparent text-slate-900 text-sm focus:outline-none" />
+      </div>
+      <select id="statusFilter" onchange="renderCards()" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-800 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
         <option value="ALL">ស្ថានភាពទាំងអស់</option>
         <option value="IN_STOCK">មានស្តុក</option>
         <option value="LOW_STOCK">ជិតអស់ (≤ 2)</option>
@@ -128,19 +146,19 @@
       </select>
     </section>
 
-    <section id="cardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+    <section id="cardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
   </main>
 
-  <footer class="mt-10 bg-white/90 backdrop-blur border-t border-teal-700/20">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
-      <span>+855 09393-2018 / 09969-1624</span>
-      <span>F.B meThom-Tech.com</span>
-      <span>#12, St. 326, Sangkat Pshar Doeum Kor, Khan Toul Kok, Phnom Penh</span>
+  <footer class="mt-10 bg-white/85 backdrop-blur-md border-t border-teal-800/20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 text-xs font-medium text-slate-800">
+      <span>📞 +855 09393-2018 / 09969-1624</span>
+      <span>🌐 F.B meThom-Tech.com</span>
+      <span>📍 #12, St. 326, Sangkat Pshar Doeum Kor, Khan Toul Kok, Phnom Penh</span>
     </div>
   </footer>
 
   <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white text-slate-900 rounded-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white text-slate-900 rounded-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="flex items-center justify-between">
         <h2 id="modalTitle" class="text-lg font-bold">បន្ថែម Laptop ថ្មី</h2>
         <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
@@ -302,13 +320,14 @@
       const el = document.getElementById('syncStatus');
       if (!el) return;
       const map = {
-        neutral: 'text-slate-500',
-        syncing: 'text-teal-700',
-        ok: 'text-emerald-700',
-        error: 'text-rose-600'
+        neutral: ['text-slate-600', 'bg-slate-400'],
+        syncing: ['text-teal-700', 'bg-teal-500'],
+        ok: ['text-emerald-700', 'bg-emerald-500'],
+        error: ['text-rose-600', 'bg-rose-500']
       };
-      el.className = `text-xs font-medium ${map[tone] || map.neutral}`;
-      el.textContent = text;
+      const [txtCls, dotCls] = map[tone] || map.neutral;
+      el.className = `text-xs font-medium flex items-center gap-1.5 ${txtCls}`;
+      el.innerHTML = `<span class="inline-block w-2 h-2 rounded-full ${dotCls}"></span><span>${escapeHtml(text)}</span>`;
     }
 
     function showToast(msg) {
@@ -327,9 +346,9 @@
     }
 
     function getStatus(qty) {
-      if (qty <= 0) return { code: 'OUT_OF_STOCK', label: 'អស់ស្តុក', cls: 'bg-rose-100 text-rose-700' };
-      if (qty <= 2) return { code: 'LOW_STOCK', label: 'ជិតអស់', cls: 'bg-amber-100 text-amber-700' };
-      return { code: 'IN_STOCK', label: 'មានស្តុក', cls: 'bg-emerald-100 text-emerald-700' };
+      if (qty <= 0) return { code: 'OUT_OF_STOCK', label: 'អស់ស្តុក', cls: 'bg-rose-50 text-rose-700 border border-rose-200' };
+      if (qty <= 2) return { code: 'LOW_STOCK', label: 'ជិតអស់', cls: 'bg-amber-50 text-amber-700 border border-amber-200' };
+      return { code: 'IN_STOCK', label: 'មានស្តុក', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
     }
 
     function updateKPIs() {
@@ -364,31 +383,31 @@
       grid.innerHTML = list.map((item) => {
         const st = getStatus(Number(item.qty || 0));
         return `
-          <article class="bg-white/95 backdrop-blur text-slate-900 rounded-2xl border border-teal-700/25 p-5 flex flex-col justify-between gap-4 shadow-sm" data-id="${escapeHtml(item.id)}">
+          <article class="bg-white/96 text-slate-900 rounded-2xl border border-teal-700/20 p-5 flex flex-col justify-between gap-4 shadow-md" data-id="${escapeHtml(item.id)}">
             <div>
               ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.model)}" class="w-full h-44 object-cover rounded-xl mb-3 bg-slate-100" onerror="this.style.display='none'" />` : ''}
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <p class="text-xs font-semibold text-teal-700 uppercase">${escapeHtml(item.brand)}</p>
-                  <h3 class="text-lg font-bold text-slate-900">${escapeHtml(item.model)}</h3>
+                  <p class="text-[11px] font-bold tracking-wider text-slate-500 uppercase">${escapeHtml(item.brand)}</p>
+                  <h3 class="text-lg font-bold text-slate-900 leading-snug">${escapeHtml(item.model)}</h3>
                 </div>
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${st.cls}">${st.label}</span>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full ${st.cls}">${st.label}</span>
               </div>
-              <p class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 mt-3">${escapeHtml(item.specs)}</p>
-              <p class="text-xs text-slate-500 mt-2">${escapeHtml(item.condition)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</p>
+              <p class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl p-3 mt-3">${escapeHtml(item.specs)}</p>
+              <p class="text-xs text-slate-500 mt-2.5">${escapeHtml(item.condition)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</p>
             </div>
             <div class="pt-3 border-t border-slate-100 space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-xl font-bold text-slate-900">$${Number(item.price || 0).toLocaleString()}</span>
-                <div class="inline-flex items-center gap-2 bg-slate-100 rounded-xl p-1">
-                  <button type="button" onclick="changeQty('${escapeHtml(item.id)}', -1)" class="w-8 h-8 rounded-lg bg-white font-bold">-</button>
-                  <span class="w-7 text-center text-sm font-bold">${Number(item.qty || 0)}</span>
-                  <button type="button" onclick="changeQty('${escapeHtml(item.id)}', 1)" class="w-8 h-8 rounded-lg bg-white font-bold">+</button>
+                <span class="text-2xl font-bold text-slate-900">$${Number(item.price || 0).toLocaleString()}</span>
+                <div class="inline-flex items-center gap-2 bg-slate-100 rounded-xl p-1 border border-slate-200/70">
+                  <button type="button" onclick="changeQty('${escapeHtml(item.id)}', -1)" class="w-8 h-8 rounded-lg bg-white text-slate-700 font-bold shadow-sm hover:bg-slate-50">-</button>
+                  <span class="w-7 text-center text-sm font-bold text-slate-900">${Number(item.qty || 0)}</span>
+                  <button type="button" onclick="changeQty('${escapeHtml(item.id)}', 1)" class="w-8 h-8 rounded-lg bg-white text-slate-700 font-bold shadow-sm hover:bg-slate-50">+</button>
                 </div>
               </div>
               <div class="flex gap-2">
-                <button type="button" onclick="editItem('${escapeHtml(item.id)}')" class="flex-1 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold">កែសម្រួល</button>
-                <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">លុប</button>
+                <button type="button" onclick="editItem('${escapeHtml(item.id)}')" class="flex-1 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">✏️ កែសម្រួល</button>
+                <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')" class="px-3.5 py-2 rounded-lg border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 text-xs font-semibold">🗑️ លុប</button>
               </div>
             </div>
           </article>
