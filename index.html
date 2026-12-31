@@ -1,548 +1,83 @@
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-<style> 
-  body {
-        font-family: 'Kantumruy Pro', sans-serif;
-        background-color: #f8fafc;
-    }
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>គ្រប់គ្រងស្តុក Laptop</title>
 
-    .dark body {
-        background-color: #0f172a;
-        color: #f8fafc;
-    }
-
-    .custom-scrollbar::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-        background: rgba(0,0,0,0.1);
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: rgba(156,163,175,0.5);
-        border-radius: 4px;
-    }
-</style>
-
-<!-- Top Navigation -->
-<header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/20">
-                <i class="fa-solid fa-laptop text-xl"></i>
-            </div>
-            <div>
-                <h1 class="text-lg font-bold tracking-tight leading-none">គ្រប់គ្រងស្តុក Laptop</h1>
-                <span class="text-xs text-slate-500 dark:text-slate-400">ប្រព័ន្ធគ្រប់គ្រងទំនិញក្នុងហាង</span>
-            </div>
-        </div>
-
-        <div class="flex items-center space-x-2 sm:space-x-3">
-            <!-- Theme Toggle -->
-            <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-                <i id="themeIcon" class="fa-solid fa-moon text-slate-600 dark:text-slate-300"></i>
-            </button>
-
-            <!-- Export/Import Actions -->
-            <button onclick="exportData()" title="នាំចេញទិន្នន័យ (JSON)" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
-                <i class="fa-solid fa-download"></i>
-                <span>Export</span>
-            </button>
-
-            <!-- Add Button -->
-            <button onclick="openModal()" class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-brand-600/25 transition active:scale-95">
-                <i class="fa-solid fa-plus"></i>
-                <span>បន្ថែម Laptop</span>
-            </button>
-        </div>
-    </div>
-</header>
-
-<!-- Main Content -->
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    
-    <!-- Stats Overview -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">ចំនួនម៉ូដែលសរុប</p>
-                <p id="statTotalModels" class="text-xl sm:text-2xl font-bold">0</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg">
-                <i class="fa-solid fa-layer-group"></i>
-            </div>
-        </div>
-
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">ចំនួនគ្រឿងសរុប</p>
-                <p id="statTotalUnits" class="text-xl sm:text-2xl font-bold text-brand-600">0</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
-                <i class="fa-solid fa-boxes-stacked"></i>
-            </div>
-        </div>
-
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 shadow-sm flex items-center justify-between">
-[12/30/2026 1:16 AM] Fong: <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">នៅសល់ក្នុងស្តុក (In Stock)</p>
-                <p id="statInStock" class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">0</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
-                <i class="fa-solid fa-circle-check"></i>
-            </div>
-        </div>
-
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">អស់ពីស្តុក (Sold Out)</p>
-                <p id="statSoldOut" class="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400">0</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg">
-                <i class="fa-solid fa-circle-xmark"></i>
-            </div>
-        </div>
-    </div>
-
-    <!-- Filter and Search Bar -->
-    <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        
-        <!-- Search -->
-        <div class="relative flex-1">
-            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input id="searchInput" type="text" placeholder="ស្វែងរកតាមឈ្មោះ Model, CPU, ឬ Specs..." oninput="filterLaptops()" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-        </div>
-
-        <!-- Filter Status & View Switcher -->
-        <div class="flex items-center justify-between gap-3">
-            
-            <!-- Status Filter -->
-            <select id="statusFilter" onchange="filterLaptops()" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <option value="all">ទាំងអស់ (All)</option>
-                <option value="in_stock">នៅសល់ (In Stock)</option>
-                <option value="sold_out">អស់ស្តុក (Sold Out)</option>
-            </select>
-
-            <!-- View Mode -->
-            <div class="flex rounded-xl p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                <button onclick="setView('cards')" id="viewCardBtn" class="p-2 rounded-lg text-sm text-brand-600 bg-white dark:bg-slate-800 shadow-sm transition">
-                    <i class="fa-solid fa-grid-2"></i>
-                </button>
-                <button onclick="setView('table')" id="viewTableBtn" class="p-2 rounded-lg text-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition">
-                    <i class="fa-solid fa-table-list"></i>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Inventory List / Grid View -->
-    <div id="laptopListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Dynamically populated via JS -->
-    </div>
-
-    <!-- Inventory Table View -->
-    <div id="laptopTableContainer" class="hidden overflow-x-auto rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 shadow-sm">
-        <table class="w-full text-left border-collapse">
-            <thead>
-                <tr class="border-b border-slate-200 dark:border-slate-700 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    <th class="py-3.5 px-6">Model</th>
-                    <th class="py-3.5 px-6">Specs</th>
-                    <th class="py-3.5 px-6">Price ($)</th>
-                    <th class="py-3.
-[12/30/2026 1:16 AM] Fong: 5 px-6">Stock</th>
-                    <th class="py-3.5 px-6">Status</th>
-                    <th class="py-3.5 px-6 text-right">Action</th>
-                </tr>
-            </thead>
-            <tbody id="laptopTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/50 text-sm">
-                <!-- Dynamically populated via JS -->
-            </tbody>
-        </table>
-    </div>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden py-16 text-center">
-        <i class="fa-solid fa-laptop-slash text-4xl text-slate-300 dark:text-slate-600 mb-3"></i>
-        <h3 class="text-lg font-semibold text-slate-700 dark:text-slate-300">មិនទាន់មានទិន្នន័យ Laptop នៅឡើយទេ</h3>
-        <p class="text-xs text-slate-500 mt-1">សូមចុចប៊ូតុង "បន្ថែម Laptop" នៅខាងលើ ដើម្បីបញ្ចូលម៉ូដែលដំបូង</p>
-    </div>
-
-</main>
-
-<!-- Add/Edit Modal -->
-<div id="laptopModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-        
-        <!-- Modal Header -->
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <h2 id="modalTitle" class="text-lg font-bold">បន្ថែម Laptop ថ្មី</h2>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-        </div>
-
-        <!-- Modal Body -->
-        <form id="laptopForm" onsubmit="saveLaptop(event)" class="p-6 overflow-y-auto space-y-4 flex-1">
-            <input type="hidden" id="editIndex">
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ឈ្មោះ Model *</label>
-                <input id="modelName" type="text" required placeholder="ឧ. Dell Gaming G15 5530" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-            </div>
-
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">CPU</label>
-                    <input id="cpu" type="text" placeholder="ឧ. i7-13650HX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">RAM</label>
-                    <input id="ram" type="text" placeholder="ឧ. 16GB DDR5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Storage</label>
-                    <input id="storage" type="text" placeholder="512GB NVMe SSD" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">GPU (កាតក្រាហ្វិក)</label>
-                    <input id="gpu" type="text" placeholder="RTX 4050 6GB" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-[12/30/2026 1:16 AM] Fong: <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">តម្លៃលក់ដុំ/រាយ ($)*</label>
-                    <input id="price" type="number" step="0.01" required placeholder="850" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ចំនួនក្នុងស្តុក (Qty)*</label>
-                    <input id="stock" type="number" min="0" required placeholder="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-                </div>
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end space-x-3">
-                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    បោះបង់
-                </button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-lg shadow-brand-600/25 transition">
-                    រក្សាទុក (Save)
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- Script -->
-<script>
-    let laptops = JSON.parse(localStorage.getItem('my_laptop_stock')) || [
-        { id: 1, name: 'Dell Gaming G15 5530', cpu: 'i7-13650HX', ram: '16GB DDR5', storage: '512GB SSD', gpu: 'RTX 4050 6GB', price: 890, stock: 5 },
-        { id: 2, name: 'MacBook Air M3 (13 inch)', cpu: 'Apple M3', ram: '16GB', storage: '512GB SSD', gpu: '10-core GPU', price: 1250, stock: 0 },
-        { id: 3, name: 'ASUS TUF Gaming A15', cpu: 'Ryzen 7 7735HS', ram: '16GB DDR5', storage: '1TB SSD', gpu: 'RTX 4060 8GB', price: 950, stock: 3 }
-    ];
-
-    let currentView = 'cards';
-
-    // Initialize App
-    document.addEventListener('DOMContentLoaded', () => {
-        initTheme();
-        render();
-        updateStats();
-    });
-
-    // Theme Handling
-    function initTheme() {
-        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-        updateThemeIcon();
-    }
-
-    document.getElementById('themeToggle').addEventListener('click', () => {
-        if (document.documentElement.classList.contains('dark')) {
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
-        } else {
-            document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
-        }
-        updateThemeIcon();
-    });
-
-    function updateThemeIcon() {
-        const icon = document.getElementById('themeIcon');
-        if (document.documentElement.classList.contains('dark')) {
-            icon.className = 'fa-solid fa-sun text-amber-400';
-        } else {
-            icon.className = 'fa-solid fa-moon text-slate-600';
-        }
-    }
-
-    // View Mode Switcher
-    function setView(mode) {
-        currentView = mode;
-        const cardBtn = document.getElementById('viewCardBtn');
-        const tableBtn = document.getElementById('viewTableBtn');
-        const cardContainer = document.getElementById('laptopListContainer');
-        const tableContainer = document.getElementById('laptopTableContainer');
-
-        if (mode === 'cards') {
-            cardBtn.className = 'p-2 rounded-lg text-sm text-brand-600 bg-white dark:bg-slate-800 shadow-sm transition';
-            tableBtn.
-[12/30/2026 1:16 AM] Fong: className = 'p-2 rounded-lg text-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition';
-            cardContainer.classList.remove('hidden');
-            tableContainer.classList.add('hidden');
-        } else {
-            tableBtn.className = 'p-2 rounded-lg text-sm text-brand-600 bg-white dark:bg-slate-800 shadow-sm transition';
-            cardBtn.className = 'p-2 rounded-lg text-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition';
-            cardContainer.classList.add('hidden');
-            tableContainer.classList.remove('hidden');
-        }
-    }
-
-    // Filter and Render
-    function filterLaptops() {
-        render();
-    }
-
-    function render() {
-        const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
-        const statusFilter = document.getElementById('statusFilter').value;
-
-        const filtered = laptops.filter(item => {
-            const matchesSearch = item.name.toLowerCase().includes(searchQuery) ||
-                                  (item.cpu && item.cpu.toLowerCase().includes(searchQuery)) ||
-                                  (item.gpu && item.gpu.toLowerCase().includes(searchQuery));
-            
-            const matchesStatus = statusFilter === 'all' ||
-                                  (statusFilter === 'in_stock' && item.stock > 0) ||
-                                  (statusFilter === 'sold_out' && item.stock === 0);
-
-            return matchesSearch && matchesStatus;
-        });
-
-        const emptyState = document.getElementById('emptyState');
-        if (filtered.length === 0) {
-            emptyState.classList.remove('hidden');
-        } else {
-            emptyState.classList.add('hidden');
-        }
-
-        renderCards(filtered);
-        renderTable(filtered);
-        saveToLocalStorage();
-        updateStats();
-    }
-
-    function renderCards(list) {
-        const container = document.getElementById('laptopListContainer');
-        container.innerHTML = '';
-
-        list.forEach((item) => {
-            const inStock = item.stock > 0;
-            const card = document.createElement('div');
-            card.className = "bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/60 dark:border-slate-700/60 shadow-sm flex flex-col justify-between transition hover:shadow-md";
-
-            card.innerHTML = `
-                <div>
-                    <div class="flex items-start justify-between gap-3 mb-3">
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${inStock ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'}">
-                            ${inStock ? 'មានក្នុងស្តុក (' + item.stock + ')' : 'អស់ពីស្តុក'}
-                        </span>
-                        <span class="font-bold text-lg text-brand-600">${item.price} $</span>
-                    </div>
-
-                    <h3 class="font-bold text-base mb-3 leading-snug">${item.name}</h3>
-
-                    <div class="grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl mb-4">
-                        <div>
-                            <span class="block text-[10px] text-slate-400">CPU</span>
-                            <span class="font-medium text-slate-700 dark:text-slate-300">${item.cpu || '-'}</span>
-                        </div>
-                        <div>
-                            <span class="block text-[10px] text-slate-400">RAM</span>
-                            <span class="font-medium text-slate-700 dark:text-slate-300">${item.ram || '-'}</span>
-                        </div>
-                        <div>
-                            <span class="block text-[10px] text-slate-400">Storage</span>
-                            <span class="font-medium text-slate-700 dark:text-slate-300">${item.storage || '-'}</span>
-                        </div>
-                        <div>
-                            <span class="block text-[10px] text-slate-400">VGA/GPU</span>
-[12/30/2026 1:16 AM] Fong: <span class="font-medium text-slate-700 dark:text-slate-300">${item.gpu || '-'}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-3 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
-                    <div class="flex items-center space-x-1">
-                        <button onclick="adjustStockForId(${item.id}, -1)" ${item.stock <= 0 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition">
-                            <i class="fa-solid fa-minus text-xs"></i>
-                        </button>
-                        <span class="w-8 text-center text-xs font-bold">${item.stock}</span>
-                        <button onclick="adjustStockForId(${item.id}, 1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center justify-center transition">
-                            <i class="fa-solid fa-plus text-xs"></i>
-                        </button>
-                    </div>
-
-                    <div class="flex items-center space-x-2">
-                        <button onclick="editItem(${item.id})" title="កែប្រែ" class="p-2 rounded-xl text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-500/10 transition">
-                            <i class="fa-solid fa-pen-to-square"></i>
-                        </button>
-                        <button onclick="deleteItem(${item.id})" title="លុប" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
-            container.appendChild(card);
-        });
-    }
-
-    function renderTable(list) {
-        const tbody = document.getElementById('laptopTableBody');
-        tbody.innerHTML = '';
-
-        list.forEach(item => {
-            const inStock = item.stock > 0;
-            const row = document.createElement('tr');
-            row.className = "hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition";
-
-            row.innerHTML = `
-                <td class="py-3.5 px-6 font-bold">${item.name}</td>
-                <td class="py-3.5 px-6 text-xs text-slate-500 dark:text-slate-400">
-                    <span class="font-medium text-slate-700 dark:text-slate-300">${item.cpu || '-'}</span>
-                </td>
-                <td class="py-3.5 px-6 font-semibold text-brand-600">${item.price} $</td>
-                <td class="py-3.5 px-6">
-                    <div class="flex items-center space-x-2">
-                        <button onclick="adjustStockForId(${item.id}, -1)" ${item.stock <= 0 ? 'disabled' : ''} class="w-6 h-6 rounded bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 disabled:opacity-30"><i class="fa-solid fa-minus text-[10px]"></i></button>
-                        <span class="w-6 text-center font-bold">${item.stock}</span>
-                        <button onclick="adjustStockForId(${item.id}, 1)" class="w-6 h-6 rounded bg-slate-100 dark:bg-slate-700 hover:bg-slate-200"><i class="fa-solid fa-plus text-[10px]"></i></button>
-                    </div>
-                </td>
-                <td class="py-3.5 px-6">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${inStock ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'}">
-                        ${inStock ? 'នៅសល់' : 'អស់ស្ដុក'}
-                    </span>
-                </td>
-                <td class="py-3.5 px-6 text-right">
-                    <button onclick="editItem(${item.id})" class="text-blue-500 hover:text-blue-600 mr-2 text-xs font-semibold">កែប្រែ</button>
-                    <button onclick="deleteItem(${item.
-[12/30/2026 1:16 AM] Fong: id})" class="text-rose-500 hover:text-rose-600 text-xs font-semibold">លុប</button>
-                </td>
-            `;
-            tbody.appendChild(row);
-        });
-    }
-
-    // Stats
-    function updateStats() {
-        const totalModels = laptops.length;
-        const totalUnits = laptops.reduce((sum, item) => sum + Number(item.stock), 0);
-        const inStockModels = laptops.filter(item => item.stock > 0).length;
-        const soldOutModels = laptops.filter(item => item.stock === 0).length;
-
-        document.getElementById('statTotalModels').textContent = totalModels;
-        document.getElementById('statTotalUnits').textContent = totalUnits;
-        document.getElementById('statInStock').textContent = inStockModels;
-        document.getElementById('statSoldOut').textContent = soldOutModels;
-    }
-
-    // Modal Controls
-    function openModal() {
-        document.getElementById('modalTitle').textContent = 'បន្ថែម Laptop ថ្មី';
-        document.getElementById('laptopForm').reset();
-        document.getElementById('editIndex').value = '';
-        document.getElementById('laptopModal').classList.remove('hidden');
-        document.getElementById('laptopModal').classList.add('flex');
-    }
-
-    function closeModal() {
-        document.getElementById('laptopModal').classList.add('hidden');
-        document.getElementById('laptopModal').classList.remove('flex');
-    }
-
-    // Save & Edit
-    function saveLaptop(event) {
-        event.preventDefault();
-        const idToEdit = document.getElementById('editIndex').value;
-
-        const newLaptop = {
-            id: idToEdit ? Number(idToEdit) : Date.now(),
-            name: document.getElementById('modelName').value.trim(),
-            cpu: document.getElementById('cpu').value.trim(),
-            ram: document.getElementById('ram').value.trim(),
-            storage: document.getElementById('storage').value.trim(),
-            gpu: document.getElementById('gpu').value.trim(),
-            price: parseFloat(document.getElementById('price').value),
-            stock: parseInt(document.getElementById('stock').value)
-        };
-
-        if (idToEdit) {
-            const index = laptops.findIndex(l => l.id === Number(idToEdit));
-            if (index !== -1) {
-                laptops[index] = newLaptop;
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca'
+                        }
+                    }
+                }
             }
-        } else {
-            laptops.unshift(newLaptop);
+        };
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background-color: #f8fafc;
         }
 
-        render();
-        closeModal();
-    }
-
-    function editItem(id) {
-        const item = laptops.find(l => l.id === id);
-        if (!item) return;
-
-        document.getElementById('modalTitle').textContent = 'កែប្រែ Laptop';
-        document.getElementById('editIndex').value = item.id;
-        document.getElementById('modelName').value = item.name;
-        document.getElementById('cpu').value = item.cpu || '';
-        document.getElementById('ram').value = item.ram || '';
-        document.getElementById('storage').value = item.storage || '';
-        document.getElementById('gpu').value = item.gpu || '';
-        document.getElementById('price').value = item.price;
-        document.getElementById('stock').value = item.stock;
-
-        document.getElementById('laptopModal').classList.remove('hidden');
-        document.getElementById('laptopModal').classList.add('flex');
-    }
-
-    function deleteItem(id) {
-        if (confirm('តើអ្នកពិតជាចង់លុប Laptop នេះមែនទេ?')) {
-            laptops = laptops.filter(l => l.id !== id);
-            render();
+        .dark body {
+            background-color: #0f172a;
+            color: #f8fafc;
         }
-    }
 
-    // Stock Adjustments
-    function adjustStockForId(id, delta) {
-        const target = laptops.find(l => l.id === id);
-        if (target) {
-            target.stock = Math.max(0, target.stock + delta);
-            render();
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
-    }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100 min-h-screen">
 
-    function saveToLocalStorage() {
-        localStorage.setItem('my_laptop_stock', JSON.stringify(laptops));
-    }
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/20">
+                    <i class="fa-solid fa-laptop text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-none">គ្រប់គ្រងស្តុក Laptop</h1>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">ប្រព័ន្ធគ្រប់គ្រងទំនិញក្នុងហាង</span>
+                </div>
+            </div>
 
-    // Export JSON
-    function exportData() {
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(laptops, null, 2));
-        const downloadAnchor = document.createElement('a');
-        downloadAnchor.setAttribute("href", dataStr);
-[12/30/2026 1:16 AM] Fong: downloadAnchor.setAttribute("download", "laptop_inventory_backup.json");
-        document.body.appendChild(downloadAnchor);
-        downloadAnchor.click();
-        downloadAnchor.remove();
-    }
-</script>
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Theme Toggle -->
+                <button id="themeToggle" type="button" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <i id="themeIcon" class="fa-solid fa-moon text-slate-600 dark:text-slate-300"></i>
+                </button>
+
+                <!-- Export Action -->
+                <button type="button" onclick="exportData()" title="នាំចេញទិន្នន័យ (JSON)" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Export</span>
+                </button>
+
+                <!-- Add Button -->
+                <button type="button" onclick="openModal()" class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-brand-600/
