@@ -113,13 +113,6 @@
         <button type="button" onclick="openModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
           + បន្ថែម Laptop
         </button>
-        <button type="button" onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white text-xs sm:text-sm font-medium shadow-sm">
-          ⤓ Export JSON
-        </button>
-        <label class="px-3 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white text-xs sm:text-sm font-medium shadow-sm cursor-pointer">
-          ⤒ Import JSON
-          <input type="file" accept="application/json" onchange="importJSON(event)" class="hidden" />
-        </label>
         <button type="button" onclick="loadFromSheet(true)" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-700 hover:from-emerald-600 hover:to-teal-800 text-white text-xs sm:text-sm font-medium shadow-sm">
           ↻ Sync Sheet
         </button>
@@ -542,69 +535,4 @@
 
       if (editId) {
         const idx = inventory.findIndex((i) => String(i.id) === String(editId));
-        if (idx !== -1) inventory[idx] = entry;
-      } else {
-        inventory.unshift(entry);
-      }
-
-      saveLocal();
-      updateKPIs();
-      renderCards();
-      closeModal();
-      scheduleSync(200);
-      showToast(editId ? 'បានកែសម្រួលរួចរាល់' : 'បានបន្ថែមរួចរាល់');
-    }
-
-    function deleteItem(id) {
-      const item = inventory.find((i) => String(i.id) === String(id));
-      if (!item) return;
-      if (!confirm(`លុប ${item.brand} ${item.model}?`)) return;
-      inventory = inventory.filter((i) => String(i.id) !== String(id));
-      saveLocal();
-      updateKPIs();
-      renderCards();
-      scheduleSync(200);
-      showToast('បានលុប');
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(inventory, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'laptop-inventory.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importJSON(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const arr = JSON.parse(ev.target.result);
-          if (!Array.isArray(arr)) throw new Error('Invalid');
-          inventory = arr.map((it, i) => normalizeItem(it, i));
-          saveLocal();
-          updateKPIs();
-          renderCards();
-          scheduleSync(200);
-          showToast('បាន Import');
-        } catch (_) {
-          alert('ឯកសារ JSON មិនត្រឹមត្រូវ');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      initBackground();
-      updateKPIs();
-      renderCards();
-      if (AUTO_SYNC_ON_LOAD) loadFromSheet();
-    });
-  </script>
-</body>
-</html>
+        if (idx !== -1) inventory[idx] =
