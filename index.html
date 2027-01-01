@@ -567,37 +567,7 @@
       showToast('បានលុប');
     }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(inventory, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'laptop-inventory.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importJSON(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const arr = JSON.parse(ev.target.result);
-          if (!Array.isArray(arr)) throw new Error('Invalid');
-          inventory = arr.map((it, i) => normalizeItem(it, i));
-          saveLocal();
-          updateKPIs();
-          renderCards();
-          scheduleSync(200);
-          showToast('បាន Import');
-        } catch (_) {
-          alert('ឯកសារ JSON មិនត្រឹមត្រូវ');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
+    
 
     document.addEventListener('DOMContentLoaded', () => {
       initBackground();
