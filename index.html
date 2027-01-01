@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laptop Stock Dashboard — meThom PC Store</title>
+  <title>Stock Dashboard — meThom PC Store</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -69,7 +69,7 @@
     }
 
     .kpi-card {
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.80);
       backdrop-filter: blur(8px);
       border: 1.5px solid rgba(15, 118, 110, 0.45);
       box-shadow: 0 8px 24px rgba(15, 118, 110, 0.08);
@@ -90,12 +90,12 @@
   </style>
 </head>
 <body class="bg-methom text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-20 bg-white/75 backdrop-blur-md border-b border-teal-800/15 shadow-sm">
+  <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-teal-800/15 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <img src="./bg.methom.jpg" alt="meThom PC Store" onerror="this.style.display='none'" class="w-16 h-12 rounded-xl object-cover object-left-top border border-teal-700/25 bg-white shadow-sm" />
         <div>
-          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">គ្រប់គ្រងស្តុក Laptop</h1>
+          <h1 id="pageTitle" class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">គ្រប់គ្រងស្តុក Laptop</h1>
           <p id="syncStatus" class="text-xs font-medium text-emerald-700 flex items-center gap-1.5">
             <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>រួចរាល់ (Local Browser)</span>
@@ -104,15 +104,30 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-teal-700/25">
+          <button id="tabLaptops" type="button" onclick="switchTab('laptops')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-sm">
+            💻 Laptops
+          </button>
+          <button id="tabAccessories" type="button" onclick="switchTab('accessories')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white">
+            🔌 Accessories
+          </button>
+        </div>
+
+        <button type="button" onclick="openReportModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm">
+          📊 របាយការណ៍ខែ
+        </button>
+
         <select id="bgPreset" onchange="handleBgPresetChange()" class="px-3 py-2 rounded-xl border border-teal-700/35 bg-white/95 text-slate-800 text-xs font-semibold shadow-sm">
           <option value="methom">BG: meThom Store</option>
           <option value="gradient">BG: Gradient ទន់</option>
           <option value="dark">BG: Dark Slate</option>
           <option value="custom">BG: រូបភាពផ្ទាល់...</option>
         </select>
+
         <button type="button" onclick="openModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
-          + បន្ថែម Laptop
+          <span id="addBtnLabel">+ បន្ថែម Laptop</span>
         </button>
+
         <button type="button" onclick="loadFromSheet(true)" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-700 hover:from-emerald-600 hover:to-teal-800 text-white text-xs sm:text-sm font-medium shadow-sm">
           ↻ Sync Sheet
         </button>
@@ -121,6 +136,7 @@
   </header>
 
   <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-5 flex-1">
+    <!-- KPIs -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="kpi-card rounded-2xl px-5 py-4">
         <p class="text-xs sm:text-sm font-medium text-slate-700">ចំនួនម៉ូដែល</p>
@@ -131,8 +147,9 @@
         <p id="kpiQty" class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">0 គ្រឿង</p>
       </div>
       <div class="kpi-card rounded-2xl px-5 py-4">
-        <p class="text-xs sm:text-sm font-medium text-slate-700">តម្លៃស្តុកសរុប</p>
-        <p id="kpiValue" class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">$0</p>
+        <p class="text-xs sm:text-sm font-medium text-slate-700">តម្លៃស្តុកសរុប (ដើម)</p>
+        <p id="kpiCostValue" class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">$0</p>
+        <p id="kpiSellValue" class="text-xs text-teal-800 font-medium mt-0.5">លក់ចេញ: $0</p>
       </div>
       <div class="kpi-card rounded-2xl px-5 py-4">
         <p class="text-xs sm:text-sm font-medium text-slate-700">ជិតអស់ / អស់ស្តុក</p>
@@ -140,6 +157,27 @@
       </div>
     </section>
 
+    <!-- Monthly Summary Strip -->
+    <section class="bg-white/90 backdrop-blur-sm rounded-2xl border border-teal-700/25 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+        <span class="font-bold text-slate-900">ខែ:</span>
+        <input id="monthPicker" type="month" onchange="renderMonthlyStrip()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-medium" />
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
+          យកចូល: <strong id="mInQty">0</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 font-semibold">
+          លក់ចេញ: <strong id="mOutQty">0</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-semibold">
+          ចំណូលលក់: <strong id="mRevenue">$0</strong>
+        </span>
+      </div>
+      <button type="button" onclick="openReportModal()" class="text-xs font-semibold text-teal-700 hover:underline">
+        មើលប្រវត្តិលម្អិត →
+      </button>
+    </section>
+
+    <!-- Search & Filter -->
     <section class="bg-white/92 backdrop-blur-sm rounded-2xl border border-teal-700/25 p-2 flex flex-col sm:flex-row gap-2 shadow-sm">
       <div class="flex-1 flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white">
         <span class="text-slate-400 text-sm">🔍</span>
@@ -153,6 +191,7 @@
       </select>
     </section>
 
+    <!-- Cards -->
     <section id="cardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
   </main>
 
@@ -166,33 +205,40 @@
     </div>
   </footer>
 
+  <!-- Add / Edit Modal -->
   <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white text-slate-900 rounded-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="flex items-center justify-between">
         <h2 id="modalTitle" class="text-lg font-bold">បន្ថែម Laptop ថ្មី</h2>
         <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
       </div>
-      <form id="laptopForm" onsubmit="saveLaptop(event)" class="space-y-3">
+      <form id="itemForm" onsubmit="saveItem(event)" class="space-y-3">
         <input type="hidden" id="editId" />
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Brand</label>
-            <input id="brand" type="text" required placeholder="Dell / ASUS / Apple" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">Brand / ប្រភេទ</label>
+            <input id="brand" type="text" required placeholder="Dell / Anker / Ugreen" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Model</label>
-            <input id="model" type="text" required placeholder="G15 5511" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">Model / ឈ្មោះ</label>
+            <input id="model" type="text" required placeholder="G15 5511 / 65W GaN Charger" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Specs</label>
-          <input id="specs" type="text" required placeholder="i7 / 16GB RAM / 512GB SSD / RTX" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <label class="block text-xs font-medium text-slate-600 mb-1">Specs / លម្អិត</label>
+          <input id="specs" type="text" required placeholder="i7 / 16GB RAM / 512GB SSD" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">តម្លៃ ($)</label>
-            <input id="price" type="number" min="0" step="any" required placeholder="750" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">តម្លៃដើម (Cost $)</label>
+            <input id="cost" type="number" min="0" step="any" required placeholder="650" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">តម្លៃលក់ចេញ (Sell $)</label>
+            <input id="price" type="number" min="0" step="any" required placeholder="780" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">ចំនួន (Qty)</label>
             <input id="qty" type="number" min="0" required placeholder="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
@@ -211,7 +257,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Link រូបភាព (Image URL)</label>
-          <input id="image" type="url" placeholder="https://.../laptop.jpg" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input id="image" type="url" placeholder="https://.../item.jpg" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">បោះបង់</button>
@@ -221,35 +267,183 @@
     </div>
   </div>
 
+  <!-- Monthly Report Modal -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white text-slate-900 rounded-2xl border border-slate-200 w-full max-w-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold">របាយការណ៍ប្រចាំខែ (Restock / លក់ចេញ)</h2>
+          <p id="reportSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closeReportModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+          <p class="text-xs text-emerald-800">យកចូល / Restock</p>
+          <p id="rInQty" class="text-2xl font-bold text-emerald-700 mt-0.5">0</p>
+          <p id="rInCost" class="text-xs text-emerald-800/80">ដើម: $0</p>
+        </div>
+        <div class="rounded-xl bg-rose-50 border border-rose-200 p-3">
+          <p class="text-xs text-rose-700">លក់ចេញ (Sold)</p>
+          <p id="rOutQty" class="text-2xl font-bold text-rose-600 mt-0.5">0</p>
+          <p id="rOutRev" class="text-xs text-rose-700/80">ចំណូល: $0</p>
+        </div>
+        <div class="rounded-xl bg-teal-50 border border-teal-200 p-3">
+          <p class="text-xs text-teal-800">ចំណេញប៉ាន់ស្មាន</p>
+          <p id="rProfit" class="text-2xl font-bold text-teal-800 mt-0.5">$0</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <p class="text-xs text-slate-600">ប្រតិបត្តិការសរុប</p>
+          <p id="rCount" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="py-2.5 px-3">កាលបរិច្ឆេទ</th>
+              <th class="py-2.5 px-3">ប្រភេទ</th>
+              <th class="py-2.5 px-3">ម៉ូដែល</th>
+              <th class="py-2.5 px-3">សកម្មភាព</th>
+              <th class="py-2.5 px-3 text-right">ចំនួន</th>
+              <th class="py-2.5 px-3 text-right">តម្លៃ ($)</th>
+            </tr>
+          </thead>
+          <tbody id="reportBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqzbhHGhCugmBaH5my8k8Uk8XsGNV5UTvp1IF98tuH7g8aUoWZ0EHysxBHnfLb-hk_/exec';
     const AUTO_SYNC_ON_LOAD = true;
-    const STORAGE_KEY = 'laptop_stock_dashboard_v2';
-    const BG_STORAGE_KEY = 'laptop_stock_bg_v1';
 
-    const defaultItems = [
-      { id: 'LP-1', brand: 'DELL', model: 'G15 5511', specs: 'i7 / 16GB / 512GB SSD / RTX 3050', price: 780, qty: 4, condition: 'មួយទឹក (Used)', note: 'ស្អាត តេស្តរួច', image: '' },
-      { id: 'LP-2', brand: 'APPLE', model: 'MacBook Air M3', specs: 'M3 / 16GB / 512GB SSD', price: 1199, qty: 2, condition: 'ថ្មី (New)', note: 'ធានា 1 ឆ្នាំ', image: '' },
-      { id: 'LP-3', brand: 'ASUS', model: 'ROG Strix G16', specs: 'i9 / 32GB / 1TB SSD / RTX 4060', price: 1450, qty: 5, condition: 'ថ្មី (New)', note: 'ធានា ២ ឆ្នាំ', image: '' }
+    const KEYS = {
+      laptops: 'laptop_stock_dashboard_v3',
+      accessories: 'accessory_stock_dashboard_v1',
+      logs: 'stock_movement_logs_v1',
+      bg: 'laptop_stock_bg_v1'
+    };
+
+    const defaultLaptops = [
+      { id: 'LP-1', brand: 'DELL', model: 'G15 5511', specs: 'i7 / 16GB / 512GB SSD / RTX 3050', cost: 650, price: 780, qty: 4, condition: 'មួយទឹក (Used)', note: 'ស្អាត តេស្តរួច', image: '' },
+      { id: 'LP-2', brand: 'APPLE', model: 'MacBook Air M3', specs: 'M3 / 16GB / 512GB SSD', cost: 1020, price: 1199, qty: 2, condition: 'ថ្មី (New)', note: 'ធានា 1 ឆ្នាំ', image: '' },
+      { id: 'LP-3', brand: 'ASUS', model: 'ROG Strix G16', specs: 'i9 / 32GB / 1TB SSD / RTX 4060', cost: 1250, price: 1450, qty: 5, condition: 'ថ្មី (New)', note: 'ធានា ២ ឆ្នាំ', image: '' }
     ];
 
-    let inventory = loadLocalInventory();
-    let isDirty = false;
+    const defaultAccessories = [
+      { id: 'AC-1', brand: 'ANKER', model: '65W GaN Charger', specs: 'USB-C PD Fast Charge', cost: 18, price: 28, qty: 12, condition: 'ថ្មី (New)', note: 'ធានា 6 ខែ', image: '' },
+      { id: 'AC-2', brand: 'LOGITECH', model: 'G304 Wireless Mouse', specs: 'HERO 12K DPI / Lightspeed', cost: 24, price: 35, qty: 2, condition: 'ថ្មី (New)', note: 'ពណ៌ខ្មៅ', image: '' }
+    ];
+
+    let activeTab = 'laptops';
+    let stores = {
+      laptops: loadStore('laptops', defaultLaptops),
+      accessories: loadStore('accessories', defaultAccessories)
+    };
+    let logs = loadLogs();
+    let isDirty = { laptops: false, accessories: false };
     let syncQueue = Promise.resolve();
-    let syncTimer = null;
+    let syncTimers = { laptops: null, accessories: null };
+
+    function currentMonthStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function normalizeItem(item, idx = 0, prefix = 'IT') {
+      const price = Math.max(0, Number(item?.price || 0) || 0);
+      const rawCost = Number(item?.cost);
+      const cost = Number.isFinite(rawCost) && rawCost >= 0 ? rawCost : price;
+      return {
+        id: String(item?.id || (`${prefix}-${idx + 1}-${Date.now()}`)),
+        brand: String(item?.brand || '').trim(),
+        model: String(item?.model || '').trim(),
+        specs: String(item?.specs || '').trim(),
+        cost,
+        price,
+        qty: Math.max(0, Math.floor(Number(item?.qty || 0) || 0)),
+        condition: String(item?.condition || 'ថ្មី (New)').trim(),
+        note: String(item?.note || '').trim(),
+        image: String(item?.image || '').trim()
+      };
+    }
+
+    function loadStore(tab, fallback) {
+      try {
+        const raw = localStorage.getItem(KEYS[tab]);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            return parsed.map((it, i) => normalizeItem(it, i, tab === 'accessories' ? 'AC' : 'LP'));
+          }
+        }
+      } catch (_) {}
+      return fallback.map((it, i) => normalizeItem(it, i, tab === 'accessories' ? 'AC' : 'LP'));
+    }
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(KEYS.logs);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocal(tab) {
+      try {
+        localStorage.setItem(KEYS[tab], JSON.stringify(stores[tab]));
+        localStorage.setItem(KEYS.logs, JSON.stringify(logs));
+      } catch (_) {}
+    }
+
+    function recordLog(tab, item, type, qtyDelta, unitCost, unitPrice) {
+      const now = new Date();
+      const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      logs.unshift({
+        id: 'LOG-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        tab,
+        month,
+        ts: now.toISOString(),
+        itemId: item.id,
+        label: `${item.brand} ${item.model}`.trim(),
+        type, // 'IN' | 'OUT'
+        qty: Math.abs(Number(qtyDelta || 0)),
+        cost: Number(unitCost || 0),
+        price: Number(unitPrice || 0)
+      });
+      if (logs.length > 1000) logs = logs.slice(0, 1000);
+      saveLocal(tab);
+      renderMonthlyStrip();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const isAcc = tab === 'accessories';
+      document.getElementById('tabLaptops').className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${!isAcc ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`;
+      document.getElementById('tabAccessories').className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${isAcc ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`;
+      document.getElementById('pageTitle').textContent = isAcc ? 'គ្រប់គ្រងស្តុក Accessories' : 'គ្រប់គ្រងស្តុក Laptop';
+      document.getElementById('addBtnLabel').textContent = isAcc ? '+ បន្ថែម Accessory' : '+ បន្ថែម Laptop';
+      document.title = isAcc ? 'Accessories Stock — meThom PC Store' : 'Laptop Stock Dashboard — meThom PC Store';
+      updateKPIs();
+      renderCards();
+    }
 
     function applyBackground(preset, customUrl = '') {
       const body = document.body;
       body.classList.remove('bg-methom', 'bg-gradient-soft', 'bg-dark-slate', 'bg-custom-img');
       body.style.backgroundImage = '';
 
-      if (preset === 'gradient') {
-        body.classList.add('bg-gradient-soft');
-      } else if (preset === 'dark') {
-        body.classList.add('bg-dark-slate');
-      } else if (preset === 'custom' && customUrl) {
+      if (preset === 'gradient') body.classList.add('bg-gradient-soft');
+      else if (preset === 'dark') body.classList.add('bg-dark-slate');
+      else if (preset === 'custom' && customUrl) {
         body.classList.add('bg-custom-img');
         body.style.backgroundImage = `url("${customUrl.replace(/"/g, '%22')}")`;
       } else {
@@ -259,23 +453,16 @@
 
       const sel = document.getElementById('bgPreset');
       if (sel) sel.value = preset;
-      try {
-        localStorage.setItem(BG_STORAGE_KEY, JSON.stringify({ preset, customUrl }));
-      } catch (_) {}
+      try { localStorage.setItem(KEYS.bg, JSON.stringify({ preset, customUrl })); } catch (_) {}
     }
 
     function handleBgPresetChange() {
       const preset = document.getElementById('bgPreset').value;
       if (preset === 'custom') {
         let prevUrl = '';
-        try {
-          prevUrl = JSON.parse(localStorage.getItem(BG_STORAGE_KEY) || '{}').customUrl || '';
-        } catch (_) {}
+        try { prevUrl = JSON.parse(localStorage.getItem(KEYS.bg) || '{}').customUrl || ''; } catch (_) {}
         const url = prompt('ដាក់ Link រូបភាព Background (URL):', prevUrl);
-        if (!url) {
-          applyBackground('methom');
-          return;
-        }
+        if (!url) { applyBackground('methom'); return; }
         applyBackground('custom', url.trim());
         showToast('បានដាក់ Background រូបភាព');
       } else {
@@ -286,44 +473,9 @@
 
     function initBackground() {
       try {
-        const saved = JSON.parse(localStorage.getItem(BG_STORAGE_KEY) || '{}');
+        const saved = JSON.parse(localStorage.getItem(KEYS.bg) || '{}');
         applyBackground(saved.preset || 'methom', saved.customUrl || '');
-      } catch (_) {
-        applyBackground('methom');
-      }
-    }
-
-    function normalizeItem(item, idx = 0) {
-      return {
-        id: String(item?.id || ('LP-' + (idx + 1) + '-' + Date.now())),
-        brand: String(item?.brand || '').trim(),
-        model: String(item?.model || '').trim(),
-        specs: String(item?.specs || '').trim(),
-        price: Math.max(0, Number(item?.price || 0) || 0),
-        qty: Math.max(0, Math.floor(Number(item?.qty || 0) || 0)),
-        condition: String(item?.condition || 'ថ្មី (New)').trim(),
-        note: String(item?.note || '').trim(),
-        image: String(item?.image || '').trim()
-      };
-    }
-
-    function loadLocalInventory() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) {
-            return parsed.map((it, i) => normalizeItem(it, i));
-          }
-        }
-      } catch (_) {}
-      return defaultItems.map((it, i) => normalizeItem(it, i));
-    }
-
-    function saveLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
-      } catch (_) {}
+      } catch (_) { applyBackground('methom'); }
     }
 
     function setSyncStatus(text, tone = 'neutral') {
@@ -362,27 +514,101 @@
     }
 
     function updateKPIs() {
-      const totalModels = inventory.length;
-      const totalQty = inventory.reduce((s, i) => s + Number(i.qty || 0), 0);
-      const totalValue = inventory.reduce((s, i) => s + Number(i.qty || 0) * Number(i.price || 0), 0);
-      const alertCount = inventory.filter((i) => Number(i.qty || 0) <= 2).length;
+      const list = stores[activeTab];
+      const totalModels = list.length;
+      const totalQty = list.reduce((s, i) => s + Number(i.qty || 0), 0);
+      const totalCost = list.reduce((s, i) => s + Number(i.qty || 0) * Number(i.cost || 0), 0);
+      const totalSell = list.reduce((s, i) => s + Number(i.qty || 0) * Number(i.price || 0), 0);
+      const alertCount = list.filter((i) => Number(i.qty || 0) <= 2).length;
 
       document.getElementById('kpiModels').textContent = totalModels;
       document.getElementById('kpiQty').textContent = totalQty + ' គ្រឿង';
-      document.getElementById('kpiValue').textContent = '$' + totalValue.toLocaleString();
+      document.getElementById('kpiCostValue').textContent = '$' + totalCost.toLocaleString();
+      document.getElementById('kpiSellValue').textContent = 'លក់ចេញ: $' + totalSell.toLocaleString();
       document.getElementById('kpiAlert').textContent = alertCount;
+    }
+
+    function getMonthStats(month) {
+      const mLogs = logs.filter((l) => l.month === month);
+      let inQty = 0, outQty = 0, inCost = 0, outRev = 0, outCost = 0;
+      for (const l of mLogs) {
+        const q = Number(l.qty || 0);
+        if (l.type === 'IN') {
+          inQty += q;
+          inCost += q * Number(l.cost || 0);
+        } else if (l.type === 'OUT') {
+          outQty += q;
+          outRev += q * Number(l.price || 0);
+          outCost += q * Number(l.cost || 0);
+        }
+      }
+      return { mLogs, inQty, outQty, inCost, outRev, profit: outRev - outCost };
+    }
+
+    function renderMonthlyStrip() {
+      const month = document.getElementById('monthPicker').value || currentMonthStr();
+      const st = getMonthStats(month);
+      document.getElementById('mInQty').textContent = st.inQty + ' គ្រឿង';
+      document.getElementById('mOutQty').textContent = st.outQty + ' គ្រឿង';
+      document.getElementById('mRevenue').textContent = '$' + st.outRev.toLocaleString();
+    }
+
+    function openReportModal() {
+      const month = document.getElementById('monthPicker').value || currentMonthStr();
+      const st = getMonthStats(month);
+      document.getElementById('reportSubtitle').textContent = `ខែ ${month} (រួមបញ្ចូល Laptops & Accessories)`;
+      document.getElementById('rInQty').textContent = st.inQty + ' គ្រឿង';
+      document.getElementById('rInCost').textContent = 'ដើម: $' + st.inCost.toLocaleString();
+      document.getElementById('rOutQty').textContent = st.outQty + ' គ្រឿង';
+      document.getElementById('rOutRev').textContent = 'ចំណូល: $' + st.outRev.toLocaleString();
+      document.getElementById('rProfit').textContent = (st.profit >= 0 ? '$' : '-$') + Math.abs(st.profit).toLocaleString();
+      document.getElementById('rCount').textContent = st.mLogs.length;
+
+      const body = document.getElementById('reportBody');
+      if (!st.mLogs.length) {
+        body.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">មិនទាន់មានប្រតិបត្តិការក្នុងខែនេះទេ</td></tr>';
+      } else {
+        body.innerHTML = st.mLogs.map((l) => {
+          const d = new Date(l.ts);
+          const dateStr = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          const isIn = l.type === 'IN';
+          const amt = isIn ? l.qty * l.cost : l.qty * l.price;
+          return `
+            <tr>
+              <td class="py-2 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(dateStr)}</td>
+              <td class="py-2 px-3 font-medium">${l.tab === 'accessories' ? 'Accessory' : 'Laptop'}</td>
+              <td class="py-2 px-3 font-semibold text-slate-900">${escapeHtml(l.label)}</td>
+              <td class="py-2 px-3">
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${isIn ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}">
+                  ${isIn ? 'យកចូល / Restock' : 'លក់ចេញ'}
+                </span>
+              </td>
+              <td class="py-2 px-3 text-right font-bold">${isIn ? '+' : '-'}${l.qty}</td>
+              <td class="py-2 px-3 text-right font-semibold">$${Number(amt || 0).toLocaleString()}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const m = document.getElementById('reportModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeReportModal() {
+      const m = document.getElementById('reportModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
     }
 
     function renderCards() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const filter = document.getElementById('statusFilter').value;
       const grid = document.getElementById('cardGrid');
-
-      const list = inventory.filter((item) => {
+      const list = stores[activeTab].filter((item) => {
         const textOk = !q || [item.brand, item.model, item.specs, item.note].join(' ').toLowerCase().includes(q);
         const st = getStatus(Number(item.qty || 0)).code;
-        const statusOk = filter === 'ALL' || st === filter;
-        return textOk && statusOk;
+        return textOk && (filter === 'ALL' || st === filter);
       });
 
       if (!list.length) {
@@ -392,6 +618,7 @@
 
       grid.innerHTML = list.map((item) => {
         const st = getStatus(Number(item.qty || 0));
+        const margin = Number(item.price || 0) - Number(item.cost || 0);
         return `
           <article class="product-card text-slate-900 rounded-2xl p-5 flex flex-col justify-between gap-4 transition hover:-translate-y-0.5" data-id="${escapeHtml(item.id)}">
             <div>
@@ -407,8 +634,11 @@
               <p class="text-xs text-slate-500 mt-2.5">${escapeHtml(item.condition)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</p>
             </div>
             <div class="pt-3 border-t border-slate-100 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-2xl font-bold text-slate-900">$${Number(item.price || 0).toLocaleString()}</span>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-2xl font-bold text-slate-900">$${Number(item.price || 0).toLocaleString()}</span>
+                  <p class="text-[11px] text-slate-500">ដើម: $${Number(item.cost || 0).toLocaleString()} • <span class="${margin >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-semibold">${margin >= 0 ? '+' : ''}$${margin.toLocaleString()}</span></p>
+                </div>
                 <div class="inline-flex items-center gap-2 bg-slate-100 rounded-xl p-1 border border-slate-200/70">
                   <button type="button" onclick="changeQty('${escapeHtml(item.id)}', -1)" class="w-8 h-8 rounded-lg bg-white text-slate-700 font-bold shadow-sm hover:bg-slate-50">-</button>
                   <span class="w-7 text-center text-sm font-bold text-slate-900">${Number(item.qty || 0)}</span>
@@ -425,25 +655,31 @@
       }).join('');
     }
 
-    function scheduleSync(delay = 350) {
-      isDirty = true;
-      saveLocal();
-      clearTimeout(syncTimer);
-      syncTimer = setTimeout(enqueueSync, delay);
+    function scheduleSync(tab, delay = 350) {
+      isDirty[tab] = true;
+      saveLocal(tab);
+      clearTimeout(syncTimers[tab]);
+      syncTimers[tab] = setTimeout(() => enqueueSync(tab), delay);
     }
 
-    function enqueueSync() {
+    function enqueueSync(tab) {
       if (!APPS_SCRIPT_URL) return;
-      const snapshot = JSON.parse(JSON.stringify(inventory));
+      const snapshot = JSON.parse(JSON.stringify(stores[tab]));
+      const logsSnapshot = JSON.parse(JSON.stringify(logs.slice(0, 200)));
       syncQueue = syncQueue.then(async () => {
-        setSyncStatus('កំពុង Sync ទៅ Sheet...', 'syncing');
+        setSyncStatus(`កំពុង Sync (${tab})...`, 'syncing');
         try {
-          const body = new URLSearchParams({ action: 'saveAll', items: JSON.stringify(snapshot) });
+          const body = new URLSearchParams({
+            action: 'saveAll',
+            tab,
+            items: JSON.stringify(snapshot),
+            logs: JSON.stringify(logsSnapshot)
+          });
           const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
           if (!data || !data.ok) throw new Error(data?.error || 'Save failed');
-          if (JSON.stringify(inventory) === JSON.stringify(snapshot)) isDirty = false;
+          if (JSON.stringify(stores[tab]) === JSON.stringify(snapshot)) isDirty[tab] = false;
           setSyncStatus('Sync ជាមួយ Sheet រួច', 'ok');
         } catch (_) {
           setSyncStatus('រក្សាក្នុង Browser (Sync Sheet មិនបាន)', 'error');
@@ -455,15 +691,17 @@
       if (!APPS_SCRIPT_URL) return;
       setSyncStatus('កំពុងទាញទិន្នន័យ...', 'syncing');
       try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=list`, { cache: 'no-store' });
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=list&tab=${activeTab}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (data && data.ok !== false && Array.isArray(data.items)) {
-          if (isDirty && !force) return;
-          inventory = data.items.map((it, i) => normalizeItem(it, i));
-          saveLocal();
+          if (isDirty[activeTab] && !force) return;
+          stores[activeTab] = data.items.map((it, i) => normalizeItem(it, i, activeTab === 'accessories' ? 'AC' : 'LP'));
+          if (Array.isArray(data.logs) && data.logs.length) logs = data.logs;
+          saveLocal(activeTab);
           updateKPIs();
           renderCards();
+          renderMonthlyStrip();
           setSyncStatus('ទិន្នន័យថ្មីពី Sheet', 'ok');
           if (force) showToast('បាន Sync ពី Sheet');
         }
@@ -474,18 +712,27 @@
     }
 
     function changeQty(id, delta) {
-      const item = inventory.find((i) => String(i.id) === String(id));
+      const list = stores[activeTab];
+      const item = list.find((i) => String(i.id) === String(id));
       if (!item) return;
-      item.qty = Math.max(0, Number(item.qty || 0) + delta);
+      const prev = Number(item.qty || 0);
+      const next = Math.max(0, prev + delta);
+      const diff = next - prev;
+      if (diff === 0) return;
+
+      item.qty = next;
+      recordLog(activeTab, item, diff > 0 ? 'IN' : 'OUT', diff, item.cost, item.price);
       updateKPIs();
       renderCards();
-      scheduleSync();
+      scheduleSync(activeTab);
+      showToast(diff > 0 ? `យកចូល +${diff}` : `លក់ចេញ ${diff}`);
     }
 
     function openModal() {
-      document.getElementById('modalTitle').textContent = 'បន្ថែម Laptop ថ្មី';
+      const isAcc = activeTab === 'accessories';
+      document.getElementById('modalTitle').textContent = isAcc ? 'បន្ថែម Accessory ថ្មី' : 'បន្ថែម Laptop ថ្មី';
       document.getElementById('editId').value = '';
-      document.getElementById('laptopForm').reset();
+      document.getElementById('itemForm').reset();
       const m = document.getElementById('modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -498,16 +745,14 @@
     }
 
     function editItem(id) {
-      const item = inventory.find((i) => String(i.id) === String(id));
-      if (!item) {
-        showToast('រកម៉ូដែលមិនឃើញ');
-        return;
-      }
-      document.getElementById('modalTitle').textContent = 'កែសម្រួល Laptop';
+      const item = stores[activeTab].find((i) => String(i.id) === String(id));
+      if (!item) { showToast('រកម៉ូដែលមិនឃើញ'); return; }
+      document.getElementById('modalTitle').textContent = activeTab === 'accessories' ? 'កែសម្រួល Accessory' : 'កែសម្រួល Laptop';
       document.getElementById('editId').value = item.id;
       document.getElementById('brand').value = item.brand;
       document.getElementById('model').value = item.model;
       document.getElementById('specs').value = item.specs;
+      document.getElementById('cost').value = item.cost;
       document.getElementById('price').value = item.price;
       document.getElementById('qty').value = item.qty;
       document.getElementById('condition').value = item.condition;
@@ -518,52 +763,65 @@
       m.classList.add('flex');
     }
 
-    function saveLaptop(e) {
+    function saveItem(e) {
       e.preventDefault();
+      const tab = activeTab;
+      const prefix = tab === 'accessories' ? 'AC' : 'LP';
       const editId = document.getElementById('editId').value;
       const entry = normalizeItem({
-        id: editId || ('LP-' + Date.now()),
+        id: editId || (`${prefix}-${Date.now()}`),
         brand: document.getElementById('brand').value,
         model: document.getElementById('model').value,
         specs: document.getElementById('specs').value,
+        cost: document.getElementById('cost').value,
         price: document.getElementById('price').value,
         qty: document.getElementById('qty').value,
         condition: document.getElementById('condition').value,
         note: document.getElementById('note').value,
         image: document.getElementById('image').value
-      });
+      }, 0, prefix);
 
+      const list = stores[tab];
       if (editId) {
-        const idx = inventory.findIndex((i) => String(i.id) === String(editId));
-        if (idx !== -1) inventory[idx] = entry;
+        const idx = list.findIndex((i) => String(i.id) === String(editId));
+        if (idx !== -1) {
+          const prevQty = Number(list[idx].qty || 0);
+          list[idx] = entry;
+          if (entry.qty > prevQty) recordLog(tab, entry, 'IN', entry.qty - prevQty, entry.cost, entry.price);
+          else if (entry.qty < prevQty) recordLog(tab, entry, 'OUT', prevQty - entry.qty, entry.cost, entry.price);
+        }
       } else {
-        inventory.unshift(entry);
+        list.unshift(entry);
+        if (entry.qty > 0) recordLog(tab, entry, 'IN', entry.qty, entry.cost, entry.price);
       }
 
-      saveLocal();
+      saveLocal(tab);
       updateKPIs();
       renderCards();
       closeModal();
-      scheduleSync(200);
+      scheduleSync(tab, 200);
       showToast(editId ? 'បានកែសម្រួលរួចរាល់' : 'បានបន្ថែមរួចរាល់');
     }
 
     function deleteItem(id) {
-      const item = inventory.find((i) => String(i.id) === String(id));
+      const tab = activeTab;
+      const item = stores[tab].find((i) => String(i.id) === String(id));
       if (!item) return;
       if (!confirm(`លុប ${item.brand} ${item.model}?`)) return;
-      inventory = inventory.filter((i) => String(i.id) !== String(id));
-      saveLocal();
+      stores[tab] = stores[tab].filter((i) => String(i.id) !== String(id));
+      saveLocal(tab);
       updateKPIs();
       renderCards();
-      scheduleSync(200);
+      scheduleSync(tab, 200);
       showToast('បានលុប');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('monthPicker').value = currentMonthStr();
       initBackground();
       updateKPIs();
       renderCards();
+      renderMonthlyStrip();
       if (AUTO_SYNC_ON_LOAD) loadFromSheet();
     });
   </script>
