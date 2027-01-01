@@ -43,6 +43,8 @@
         </div>
         <button type="button" onclick="openReportModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm">📊 របាយការណ៍ខែ</button>
         <button type="button" onclick="exportToExcel()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm">📥 Export Excel</button>
+        <button type="button" onclick="document.getElementById('importExcelInput').click()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-sm">📤 Import Excel</button>
+        <input id="importExcelInput" type="file" accept=".xlsx,.xls,.csv" onchange="importFromExcel(event)" class="hidden" />
         <select id="bgPreset" onchange="handleBgPresetChange()" class="px-3 py-2 rounded-xl border border-teal-700/35 bg-white/95 text-slate-800 text-xs font-semibold shadow-sm">
           <option value="methom">BG: meThom Store</option>
           <option value="gradient">BG: Gradient ទន់</option>
@@ -160,7 +162,7 @@
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqzbhHGhCugmBaH5my8k8Uk8XsGNV5UTvp1IF98tuH7g8aUoWZ0EHysxBHnfLb-hk_/exec';
-    const AUTO_SYNC_ON_LOAD = false; // បើក true វិញ ពេល Apps Script ត្រឡប់ items ត្រឹមត្រូវ
+    const AUTO_SYNC_ON_LOAD = false;
 
     const KEYS = {
       laptops: 'laptop_stock_dashboard_v3',
@@ -602,6 +604,73 @@
       const today = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `meThom_Stock_${today}.xlsx`);
       showToast('បានទាញយកឯកសារ Excel រួចរាល់!');
+    }
+
+    function importFromExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        alert('មិនអាចអានឯកសារ Excel បានទេ! សូមពិនិត្យអ៊ីនធឺណិតរបស់អ្នក។');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+
+          const mapRowToItem = (row, idx, prefix) => normalizeItem({
+            id: row['ID'] || row['id'] || `${prefix}-${Date.now()}-${idx}`,
+            brand: row['Brand'] || row['brand'] || '',
+            model: row['Model'] || row['model'] || '',
+            specs: row['Specs'] || row['specs'] || '',
+            cost: row['តម្លៃដើម ($)'] ?? row['cost'] ?? 0,
+            price: row['តម្លៃលក់ ($)'] ?? row['price'] ?? 0,
+            qty: row['ចំនួន (Qty)'] ?? row['qty'] ?? 0,
+            condition: row['ស្ថានភាព'] || row['condition'] || 'ថ្មី (New)',
+            note: row['កំណត់ចំណាំ'] || row['note'] || '',
+            image: row['Link រូបភាព'] || row['image'] || ''
+          }, idx, prefix);
+
+          let importedCount = 0;
+
+          if (wb.Sheets['Laptops']) {
+            const raw = XLSX.utils.sheet_to_json(wb.Sheets['Laptops']);
+            const valid = raw.filter(r => r['Brand'] || r['Model'] || r['brand'] || r['model']);
+            if (valid.length) {
+              stores.laptops = valid.map((r, i) => mapRowToItem(r, i, 'LP'));
+              saveLocal('laptops');
+              importedCount += valid.length;
+            }
+          }
+
+          if (wb.Sheets['Accessories']) {
+            const raw = XLSX.utils.sheet_to_json(wb.Sheets['Accessories']);
+            const valid = raw.filter(r => r['Brand'] || r['Model'] || r['brand'] || r['model']);
+            if (valid.length) {
+              stores.accessories = valid.map((r, i) => mapRowToItem(r, i, 'AC'));
+              saveLocal('accessories');
+              importedCount += valid.length;
+            }
+          }
+
+          if (importedCount > 0) {
+            updateKPIs();
+            renderCards();
+            scheduleSync('laptops');
+            scheduleSync('accessories');
+            showToast(`បាន Import ទំនិញចំនួន ${importedCount} ម៉ូដែល!`);
+          } else {
+            alert('រកមិនឃើញទិន្នន័យក្នុង Sheet "Laptops" ឬ "Accessories" ទេ។');
+          }
+        } catch (err) {
+          alert('មានបញ្ហាក្នុងការអានឯកសារ Excel: ' + err.message);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     // Init
