@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock Dashboard — meThom PC Store</title>
+  <title>Laptop Stock Dashboard — meThom PC Store</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -104,11 +104,12 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Tab Switcher: Laptops vs Accessories -->
         <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-teal-700/25">
-          <button id="tabLaptops" type="button" onclick="switchTab('laptops')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-sm">
+          <button id="tabLaptops" type="button" onclick="switchTab('laptops')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-sm transition">
             💻 Laptops
           </button>
-          <button id="tabAccessories" type="button" onclick="switchTab('accessories')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white">
+          <button id="tabAccessories" type="button" onclick="switchTab('accessories')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white transition">
             🔌 Accessories
           </button>
         </div>
@@ -126,6 +127,14 @@
 
         <button type="button" onclick="openModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
           <span id="addBtnLabel">+ បន្ថែម Laptop</span>
+        </button>
+
+        <button type="button" onclick="downloadBackupJSON()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-sm">
+          💾 Save JSON
+        </button>
+
+        <button type="button" onclick="downloadCurrentCSV()" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-medium shadow-sm">
+          📄 Save CSV
         </button>
 
         <button type="button" onclick="loadFromSheet(true)" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-700 hover:from-emerald-600 hover:to-teal-800 text-white text-xs sm:text-sm font-medium shadow-sm">
@@ -149,7 +158,7 @@
       <div class="kpi-card rounded-2xl px-5 py-4">
         <p class="text-xs sm:text-sm font-medium text-slate-700">តម្លៃស្តុកសរុប (ដើម)</p>
         <p id="kpiCostValue" class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">$0</p>
-        <p id="kpiSellValue" class="text-xs text-teal-800 font-medium mt-0.5">លក់ចេញ: $0</p>
+        <p id="kpiSellValue" class="text-xs text-teal-800 font-medium mt-0.5">តម្លៃលក់: $0</p>
       </div>
       <div class="kpi-card rounded-2xl px-5 py-4">
         <p class="text-xs sm:text-sm font-medium text-slate-700">ជិតអស់ / អស់ស្តុក</p>
@@ -157,16 +166,16 @@
       </div>
     </section>
 
-    <!-- Monthly Summary Strip -->
+    <!-- Monthly Restock / Sales Summary Strip -->
     <section class="bg-white/90 backdrop-blur-sm rounded-2xl border border-teal-700/25 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
       <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
         <span class="font-bold text-slate-900">ខែ:</span>
         <input id="monthPicker" type="month" onchange="renderMonthlyStrip()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-medium" />
         <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
-          យកចូល: <strong id="mInQty">0</strong>
+          យកចូល: <strong id="mInQty">0 គ្រឿង</strong>
         </span>
         <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 font-semibold">
-          លក់ចេញ: <strong id="mOutQty">0</strong>
+          លក់ចេញ: <strong id="mOutQty">0 គ្រឿង</strong>
         </span>
         <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-semibold">
           ចំណូលលក់: <strong id="mRevenue">$0</strong>
@@ -217,16 +226,16 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Brand / ប្រភេទ</label>
-            <input id="brand" type="text" required placeholder="Dell / Anker / Ugreen" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="brand" type="text" required placeholder="Dell / ASUS / Logitech" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Model / ឈ្មោះ</label>
-            <input id="model" type="text" required placeholder="G15 5511 / 65W GaN Charger" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="model" type="text" required placeholder="G15 5511 / G304 Mouse" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Specs / លម្អិត</label>
-          <input id="specs" type="text" required placeholder="i7 / 16GB RAM / 512GB SSD" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input id="specs" type="text" required placeholder="i7 / 16GB RAM / 512GB SSD / RTX" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -324,7 +333,7 @@
     const AUTO_SYNC_ON_LOAD = true;
 
     const KEYS = {
-      laptops: 'laptop_stock_dashboard_v3',
+      laptops: 'laptop_stock_dashboard_v2',
       accessories: 'accessory_stock_dashboard_v1',
       logs: 'stock_movement_logs_v1',
       bg: 'laptop_stock_bg_v1'
@@ -356,7 +365,7 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
 
-    function normalizeItem(item, idx = 0, prefix = 'IT') {
+    function normalizeItem(item, idx = 0, prefix = 'LP') {
       const price = Math.max(0, Number(item?.price || 0) || 0);
       const rawCost = Number(item?.cost);
       const cost = Number.isFinite(rawCost) && rawCost >= 0 ? rawCost : price;
@@ -375,16 +384,17 @@
     }
 
     function loadStore(tab, fallback) {
+      const prefix = tab === 'accessories' ? 'AC' : 'LP';
       try {
         const raw = localStorage.getItem(KEYS[tab]);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length) {
-            return parsed.map((it, i) => normalizeItem(it, i, tab === 'accessories' ? 'AC' : 'LP'));
+            return parsed.map((it, i) => normalizeItem(it, i, prefix));
           }
         }
       } catch (_) {}
-      return fallback.map((it, i) => normalizeItem(it, i, tab === 'accessories' ? 'AC' : 'LP'));
+      return fallback.map((it, i) => normalizeItem(it, i, prefix));
     }
 
     function loadLogs() {
@@ -427,8 +437,8 @@
     function switchTab(tab) {
       activeTab = tab;
       const isAcc = tab === 'accessories';
-      document.getElementById('tabLaptops').className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${!isAcc ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`;
-      document.getElementById('tabAccessories').className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${isAcc ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`;
+      document.getElementById('tabLaptops').className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${!isAcc ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`;
+      document.getElementById('tabAccessories').className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${isAcc ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`;
       document.getElementById('pageTitle').textContent = isAcc ? 'គ្រប់គ្រងស្តុក Accessories' : 'គ្រប់គ្រងស្តុក Laptop';
       document.getElementById('addBtnLabel').textContent = isAcc ? '+ បន្ថែម Accessory' : '+ បន្ថែម Laptop';
       document.title = isAcc ? 'Accessories Stock — meThom PC Store' : 'Laptop Stock Dashboard — meThom PC Store';
@@ -524,7 +534,7 @@
       document.getElementById('kpiModels').textContent = totalModels;
       document.getElementById('kpiQty').textContent = totalQty + ' គ្រឿង';
       document.getElementById('kpiCostValue').textContent = '$' + totalCost.toLocaleString();
-      document.getElementById('kpiSellValue').textContent = 'លក់ចេញ: $' + totalSell.toLocaleString();
+      document.getElementById('kpiSellValue').textContent = 'តម្លៃលក់: $' + totalSell.toLocaleString();
       document.getElementById('kpiAlert').textContent = alertCount;
     }
 
@@ -814,6 +824,53 @@
       renderCards();
       scheduleSync(tab, 200);
       showToast('បានលុប');
+    }
+
+    function downloadFile_(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadBackupJSON() {
+      const date = new Date().toISOString().slice(0, 10);
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        laptops: stores.laptops,
+        accessories: stores.accessories,
+        logs
+      };
+      downloadFile_(
+        `methom-stock-backup-${date}.json`,
+        JSON.stringify(payload, null, 2),
+        'application/json;charset=utf-8'
+      );
+      showToast('បាន Save ឯកសារ JSON ចូលកុំព្យូទ័រ');
+    }
+
+    function downloadCurrentCSV() {
+      const date = new Date().toISOString().slice(0, 10);
+      const list = stores[activeTab] || [];
+      const headers = ['id', 'brand', 'model', 'specs', 'cost', 'price', 'qty', 'condition', 'note', 'image'];
+      const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+      const lines = [
+        headers.join(','),
+        ...list.map((item) => headers.map((h) => escapeCsv(item[h])).join(','))
+      ];
+
+      downloadFile_(
+        `methom-${activeTab}-${date}.csv`,
+        '\uFEFF' + lines.join('\n'),
+        'text/csv;charset=utf-8'
+      );
+      showToast('បាន Save ឯកសារ CSV ចូលកុំព្យូទ័រ');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
