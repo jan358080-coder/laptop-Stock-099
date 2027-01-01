@@ -60,11 +60,17 @@
   </header>
 
   <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-5 flex-1">
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="kpi-card rounded-2xl px-5 py-4"><p class="text-xs sm:text-sm font-medium text-slate-700">ចំនួនម៉ូដែល</p><p id="kpiModels" class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">0</p></div>
-      <div class="kpi-card rounded-2xl px-5 py-4"><p class="text-xs sm:text-sm font-medium text-slate-700">ចំនួនគ្រឿងសរុប</p><p id="kpiQty" class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">0 គ្រឿង</p></div>
-      <div class="kpi-card rounded-2xl px-5 py-4"><p class="text-xs sm:text-sm font-medium text-slate-700">តម្លៃស្តុកសរុប (ដើម)</p><p id="kpiCostValue" class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">$0</p><p id="kpiSellValue" class="text-xs text-teal-800 font-medium mt-0.5">លក់ចេញ: $0</p></div>
-      <div class="kpi-card rounded-2xl px-5 py-4"><p class="text-xs sm:text-sm font-medium text-slate-700">ជិតអស់ / អស់ស្តុក</p><p id="kpiAlert" class="text-3xl sm:text-4xl font-bold text-amber-500 mt-1">0</p></div>
+    <section class="space-y-2">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <span id="kpiOverrideBadge" class="text-xs font-medium text-slate-600">សង្ខេបស្តុក (គណនាស្វ័យប្រវត្តិ)</span>
+        <button type="button" onclick="openKpiModal()" class="px-3 py-1 rounded-lg bg-white/90 hover:bg-white border border-teal-700/30 text-teal-800 text-xs font-semibold shadow-sm">✏️ កែចំនួន/តម្លៃសរុប</button>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="kpi-card rounded-2xl px-5 py-4"><p class="text-xs sm:text-sm font-medium text-slate-700">ចំនួនម៉ូដែល</p><p id="kpiModels" class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">0</p></div>
+        <div class="kpi-card rounded-2xl px-5 py-4"><p class="text-xs sm:text-sm font-medium text-slate-700">ចំនួនគ្រឿងសរុប</p><p id="kpiQty" class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">0 គ្រឿង</p></div>
+        <div class="kpi-card rounded-2xl px-5 py-4"><p class="text-xs sm:text-sm font-medium text-slate-700">តម្លៃស្តុកសរុប (ដើម)</p><p id="kpiCostValue" class="text-3xl sm:text-4xl font-bold text-slate-900 mt-1">$0</p><p id="kpiSellValue" class="text-xs text-teal-800 font-medium mt-0.5">លក់ចេញ: $0</p></div>
+        <div class="kpi-card rounded-2xl px-5 py-4"><p class="text-xs sm:text-sm font-medium text-slate-700">ជិតអស់ / អស់ស្តុក</p><p id="kpiAlert" class="text-3xl sm:text-4xl font-bold text-amber-500 mt-1">0</p></div>
+      </div>
     </section>
 
     <section class="bg-white/90 backdrop-blur-sm rounded-2xl border border-teal-700/25 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
@@ -103,6 +109,33 @@
       <span>📍 #12, St. 326, Sangkat Pshar Doeum Kor, Khan Toul Kok, Phnom Penh</span>
     </div>
   </footer>
+
+  <!-- KPI Override Modal -->
+  <div id="kpiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white text-slate-900 rounded-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">កែចំនួនគ្រឿងសរុប និងតម្លៃសរុប</h2>
+        <button type="button" onclick="closeKpiModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveKpiOverride(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ចំនួនគ្រឿងសរុប (ទុកទទេ = ស្វ័យប្រវត្តិ)</label>
+          <input id="kpiQtyInput" type="number" min="0" step="1" placeholder="ឧទាហរណ៍: 1265" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">តម្លៃស្តុកសរុប (ដើម $) (ទុកទទេ = ស្វ័យប្រវត្តិ)</label>
+          <input id="kpiCostInput" type="number" min="0" step="any" placeholder="ឧទាហរណ៍: 70840" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="resetKpiOverride()" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">Reset Auto</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeKpiModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">បោះបង់</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">រក្សាទុក</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Add / Edit Modal -->
   <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
@@ -164,11 +197,18 @@
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqzbhHGhCugmBaH5my8k8Uk8XsGNV5UTvp1IF98tuH7g8aUoWZ0EHysxBHnfLb-hk_/exec';
     const AUTO_SYNC_ON_LOAD = true;
 
+    // Optional hardcoded override per tab (set qty/cost to numbers to lock, or null for auto/saved)
+    const KPI_OVERRIDE = {
+      laptops: { qty: null, cost: null },
+      accessories: { qty: null, cost: null }
+    };
+
     const KEYS = {
       laptops: 'laptop_stock_dashboard_v3',
       accessories: 'accessory_stock_dashboard_v1',
       logs: 'stock_movement_logs_v1',
-      bg: 'laptop_stock_bg_v1'
+      bg: 'laptop_stock_bg_v1',
+      kpiOverride: 'laptop_stock_kpi_override_v1'
     };
 
     const defaultLaptops = [
@@ -188,6 +228,7 @@
       accessories: loadStore('accessories', defaultAccessories)
     };
     let logs = loadLogs();
+    let kpiOverrides = loadKpiOverrides();
     let isDirty = { laptops: false, accessories: false };
     let syncQueue = Promise.resolve();
     let syncTimers = { laptops: null, accessories: null };
@@ -234,6 +275,71 @@
         const arr = raw ? JSON.parse(raw) : [];
         return Array.isArray(arr) ? arr : [];
       } catch (_) { return []; }
+    }
+
+    function loadKpiOverrides() {
+      try {
+        const raw = localStorage.getItem(KEYS.kpiOverride);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          laptops: { qty: parsed?.laptops?.qty ?? null, cost: parsed?.laptops?.cost ?? null },
+          accessories: { qty: parsed?.accessories?.qty ?? null, cost: parsed?.accessories?.cost ?? null }
+        };
+      } catch (_) {
+        return { laptops: { qty: null, cost: null }, accessories: { qty: null, cost: null } };
+      }
+    }
+
+    function saveKpiOverrides() {
+      try { localStorage.setItem(KEYS.kpiOverride, JSON.stringify(kpiOverrides)); } catch (_) {}
+    }
+
+    function getEffectiveKpiOverride(tab) {
+      const saved = kpiOverrides[tab] || {};
+      const code = KPI_OVERRIDE[tab] || {};
+      return {
+        qty: code.qty !== null && code.qty !== undefined ? Number(code.qty) : (saved.qty !== null && saved.qty !== undefined ? Number(saved.qty) : null),
+        cost: code.cost !== null && code.cost !== undefined ? Number(code.cost) : (saved.cost !== null && saved.cost !== undefined ? Number(saved.cost) : null)
+      };
+    }
+
+    function openKpiModal() {
+      const ov = getEffectiveKpiOverride(activeTab);
+      document.getElementById('kpiQtyInput').value = ov.qty !== null ? ov.qty : '';
+      document.getElementById('kpiCostInput').value = ov.cost !== null ? ov.cost : '';
+      const m = document.getElementById('kpiModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeKpiModal() {
+      const m = document.getElementById('kpiModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveKpiOverride(e) {
+      e.preventDefault();
+      const qRaw = document.getElementById('kpiQtyInput').value.trim();
+      const cRaw = document.getElementById('kpiCostInput').value.trim();
+      kpiOverrides[activeTab] = {
+        qty: qRaw === '' ? null : Math.max(0, Math.floor(Number(qRaw) || 0)),
+        cost: cRaw === '' ? null : Math.max(0, Number(cRaw) || 0)
+      };
+      KPI_OVERRIDE[activeTab] = { qty: null, cost: null };
+      saveKpiOverrides();
+      updateKPIs();
+      closeKpiModal();
+      showToast('បានរក្សាទុកចំនួន/តម្លៃសរុប');
+    }
+
+    function resetKpiOverride() {
+      kpiOverrides[activeTab] = { qty: null, cost: null };
+      KPI_OVERRIDE[activeTab] = { qty: null, cost: null };
+      saveKpiOverrides();
+      updateKPIs();
+      closeKpiModal();
+      showToast('ត្រឡប់ទៅគណនាស្វ័យប្រវត្តិ');
     }
 
     function saveLocal(tab) {
@@ -327,11 +433,23 @@
 
     function updateKPIs() {
       const list = stores[activeTab];
+      const calcQty = list.reduce((s, i) => s + Number(i.qty || 0), 0);
+      const calcCost = list.reduce((s, i) => s + Number(i.qty || 0) * Number(i.cost || 0), 0);
+      const calcSell = list.reduce((s, i) => s + Number(i.qty || 0) * Number(i.price || 0), 0);
+      const ov = getEffectiveKpiOverride(activeTab);
+
+      const qty = ov.qty !== null ? ov.qty : calcQty;
+      const costVal = ov.cost !== null ? ov.cost : calcCost;
+      const isCustom = ov.qty !== null || ov.cost !== null;
+
       document.getElementById('kpiModels').textContent = list.length;
-      document.getElementById('kpiQty').textContent = list.reduce((s, i) => s + Number(i.qty || 0), 0) + ' គ្រឿង';
-      document.getElementById('kpiCostValue').textContent = '$' + list.reduce((s, i) => s + Number(i.qty || 0) * Number(i.cost || 0), 0).toLocaleString();
-      document.getElementById('kpiSellValue').textContent = 'លក់ចេញ: $' + list.reduce((s, i) => s + Number(i.qty || 0) * Number(i.price || 0), 0).toLocaleString();
+      document.getElementById('kpiQty').textContent = Number(qty).toLocaleString() + ' គ្រឿង';
+      document.getElementById('kpiCostValue').textContent = '$' + Number(costVal).toLocaleString();
+      document.getElementById('kpiSellValue').textContent = 'លក់ចេញ: $' + calcSell.toLocaleString();
       document.getElementById('kpiAlert').textContent = list.filter((i) => Number(i.qty || 0) <= 2).length;
+      document.getElementById('kpiOverrideBadge').textContent = isCustom
+        ? `សង្ខេបស្តុក (បានកែផ្ទាល់ • ពិត: ${calcQty.toLocaleString()} គ្រឿង / $${calcCost.toLocaleString()})`
+        : 'សង្ខេបស្តុក (គណនាស្វ័យប្រវត្តិ)';
     }
 
     function getMonthStats(month) {
@@ -465,215 +583,124 @@
       const next = Math.max(0, prev + delta);
       if (next === prev) return;
       item.qty = next;
-      recordLog(activeTab, item, next > prev ? 'IN' : 'OUT', next - prev, item.cost, item.price);
-      updateKPIs(); renderCards(); scheduleSync(activeTab);
-    }
-
-    function openModal() {
-      document.getElementById('editId').value = '';
-      document.getElementById('modalTitle').textContent = activeTab === 'accessories' ? 'បន្ថែម Accessory ថ្មី' : 'បន្ថែម Laptop ថ្មី';
-      document.getElementById('itemForm').reset();
-      const m = document.getElementById('modal'); m.classList.remove('hidden'); m.classList.add('flex');
-    }
-
-    function closeModal() {
-      const m = document.getElementById('modal'); m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function editItem(id) {
-      const item = stores[activeTab].find((i) => String(i.id) === String(id));
-      if (!item) return;
-      document.getElementById('editId').value = item.id;
-      document.getElementById('modalTitle').textContent = activeTab === 'accessories' ? 'កែសម្រួល Accessory' : 'កែសម្រួល Laptop';
-      document.getElementById('brand').value = item.brand;
-      document.getElementById('model').value = item.model;
-      document.getElementById('specs').value = item.specs;
-      document.getElementById('cost').value = item.cost;
-      document.getElementById('price').value = item.price;
-      document.getElementById('qty').value = item.qty;
-      document.getElementById('condition').value = item.condition;
-      document.getElementById('note').value = item.note;
-      document.getElementById('image').value = item.image;
-      const m = document.getElementById('modal'); m.classList.remove('hidden'); m.classList.add('flex');
-    }
-
-    function saveItem(e) {
-      e.preventDefault();
-      const editId = document.getElementById('editId').value;
-      const prefix = activeTab === 'accessories' ? 'AC' : 'LP';
-      const newItem = normalizeItem({
-        id: editId || `${prefix}-${Date.now()}`,
-        brand: document.getElementById('brand').value,
-        model: document.getElementById('model').value,
-        specs: document.getElementById('specs').value,
-        cost: document.getElementById('cost').value,
-        price: document.getElementById('price').value,
-        qty: document.getElementById('qty').value,
-        condition: document.getElementById('condition').value,
-        note: document.getElementById('note').value,
-        image: document.getElementById('image').value
-      }, stores[activeTab].length, prefix);
-
-      if (editId) {
-        const idx = stores[activeTab].findIndex((i) => String(i.id) === String(editId));
-        if (idx !== -1) {
-          const prevQty = Number(stores[activeTab][idx].qty || 0);
-          stores[activeTab][idx] = newItem;
-          if (newItem.qty !== prevQty) {
-            recordLog(activeTab, newItem, newItem.qty > prevQty ? 'IN' : 'OUT', newItem.qty - prevQty, newItem.cost, newItem.price);
-          }
-          showToast('បានកែសម្រួលរួចរាល់');
-        }
-      } else {
-        stores[activeTab].unshift(newItem);
-        if (newItem.qty > 0) {
-          recordLog(activeTab, newItem, 'IN', newItem.qty, newItem.cost, newItem.price);
-        }
-        showToast('បានបន្ថែមទំនិញថ្មី');
-      }
-
-      closeModal();
+      recordLog(activeTab, item, delta > 0 ? 'IN' : 'OUT', delta, item.cost, item.price);
       updateKPIs();
       renderCards();
       scheduleSync(activeTab);
     }
 
+    function openModal(item = null) {
+      document.getElementById('modalTitle').textContent = item
+        ? (activeTab === 'accessories' ? 'កែសម្រួល Accessory' : 'កែសម្រួល Laptop')
+        : (activeTab === 'accessories' ? 'បន្ថែម Accessory ថ្មី' : 'បន្ថែម Laptop ថ្មី');
+      document.getElementById('editId').value = item ? item.id : '';
+      document.getElementById('brand').value = item ? item.brand : '';
+      document.getElementById('model').value = item ? item.model : '';
+      document.getElementById('specs').value = item ? item.specs : '';
+      document.getElementById('cost').value = item ? item.cost : '';
+      document.getElementById('price').value = item ? item.price : '';
+      document.getElementById('qty').value = item ? item.qty : 1;
+      document.getElementById('condition').value = item ? item.condition : 'ថ្មី (New)';
+      document.getElementById('note').value = item ? item.note : '';
+      document.getElementById('image').value = item ? item.image : '';
+      const m = document.getElementById('modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function editItem(id) {
+      const item = stores[activeTab].find((i) => String(i.id) === String(id));
+      if (item) openModal(item);
+    }
+
     function deleteItem(id) {
-      if (!confirm('តើអ្នកប្រាកដថាចង់លុបទំនិញនេះ?')) return;
+      if (!confirm('តើអ្នកប្រាកដជាចង់លុបទំនិញនេះមែនទេ?')) return;
       stores[activeTab] = stores[activeTab].filter((i) => String(i.id) !== String(id));
+      saveLocal(activeTab);
       updateKPIs();
       renderCards();
       scheduleSync(activeTab);
       showToast('បានលុបទំនិញ');
     }
 
-    function exportToExcel() {
-      if (typeof XLSX === 'undefined') {
-        alert('មិនអាចទាញយក Library Excel បានទេ! សូមពិនិត្យអ៊ីនធឺណិតរបស់អ្នក។');
-        return;
+    function saveItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const prefix = activeTab === 'accessories' ? 'AC' : 'LP';
+      const payload = normalizeItem({
+        id: editId || `${prefix}-${Date.now()}`,
+        brand: document.getElementById('brand').value,
+        model: document.getElementById('model').value,
+        specs: document.getElementById('specs').value,
+        cost: Number(document.getElementById('cost').value),
+        price: Number(document.getElementById('price').value),
+        qty: Number(document.getElementById('qty').value),
+        condition: document.getElementById('condition').value,
+        note: document.getElementById('note').value,
+        image: document.getElementById('image').value
+      }, 0, prefix);
+
+      const idx = stores[activeTab].findIndex((i) => String(i.id) === String(editId));
+      if (idx >= 0) {
+        const prevQty = Number(stores[activeTab][idx].qty || 0);
+        stores[activeTab][idx] = payload;
+        const diff = payload.qty - prevQty;
+        if (diff !== 0) recordLog(activeTab, payload, diff > 0 ? 'IN' : 'OUT', diff, payload.cost, payload.price);
+      } else {
+        stores[activeTab].unshift(payload);
+        if (payload.qty > 0) recordLog(activeTab, payload, 'IN', payload.qty, payload.cost, payload.price);
       }
 
+      saveLocal(activeTab);
+      updateKPIs();
+      renderCards();
+      closeModal();
+      scheduleSync(activeTab);
+      showToast('បានរក្សាទុកទំនិញ');
+    }
+
+    function exportToExcel() {
       const wb = XLSX.utils.book_new();
-
-      const laptopRows = (stores.laptops || []).map((item, i) => ({
-        'ល.រ': i + 1,
-        'ID': item.id,
-        'Brand': item.brand,
-        'Model': item.model,
-        'Specs': item.specs,
-        'តម្លៃដើម ($)': Number(item.cost || 0),
-        'តម្លៃលក់ ($)': Number(item.price || 0),
-        'ចំនួន (Qty)': Number(item.qty || 0),
-        'ចំណេញ/គ្រឿង ($)': Number(item.price || 0) - Number(item.cost || 0),
-        'ស្ថានភាព': item.condition,
-        'កំណត់ចំណាំ': item.note,
-        'Link រូបភាព': item.image
-      }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(laptopRows.length ? laptopRows : [{ 'ព័ត៌មាន': 'មិនទាន់មានទិន្នន័យ' }]), 'Laptops');
-
-      const accRows = (stores.accessories || []).map((item, i) => ({
-        'ល.រ': i + 1,
-        'ID': item.id,
-        'Brand': item.brand,
-        'Model': item.model,
-        'Specs': item.specs,
-        'តម្លៃដើម ($)': Number(item.cost || 0),
-        'តម្លៃលក់ ($)': Number(item.price || 0),
-        'ចំនួន (Qty)': Number(item.qty || 0),
-        'ចំណេញ/គ្រឿង ($)': Number(item.price || 0) - Number(item.cost || 0),
-        'ស្ថានភាព': item.condition,
-        'កំណត់ចំណាំ': item.note,
-        'Link រូបភាព': item.image
-      }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(accRows.length ? accRows : [{ 'ព័ត៌មាន': 'មិនទាន់មានទិន្នន័យ' }]), 'Accessories');
-
-      const logRows = (logs || []).map((l, i) => ({
-        'ល.រ': i + 1,
-        'កាលបរិច្ឆេទ': l.ts ? new Date(l.ts).toLocaleString('km-KH') : '',
-        'ខែ': l.month,
-        'ប្រភេទ': l.tab === 'accessories' ? 'Accessory' : 'Laptop',
-        'ម៉ូដែល': l.label,
-        'សកម្មភាព': l.type === 'IN' ? 'យកចូល' : 'លក់ចេញ',
-        'ចំនួន': Number(l.qty || 0),
-        'តម្លៃដើម ($)': Number(l.cost || 0),
-        'តម្លៃលក់ ($)': Number(l.price || 0),
-        'សរុប ($)': l.type === 'IN' ? Number(l.qty || 0) * Number(l.cost || 0) : Number(l.qty || 0) * Number(l.price || 0)
-      }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(logRows.length ? logRows : [{ 'ព័ត៌មាន': 'មិនទាន់មានប្រតិបត្តិការ' }]), 'StockLogs');
-
-      const today = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `meThom_Stock_${today}.xlsx`);
-      showToast('បានទាញយកឯកសារ Excel រួចរាល់!');
+      const lpSheet = XLSX.utils.json_to_sheet(stores.laptops);
+      const acSheet = XLSX.utils.json_to_sheet(stores.accessories);
+      XLSX.utils.book_append_sheet(wb, lpSheet, 'Laptops');
+      XLSX.utils.book_append_sheet(wb, acSheet, 'Accessories');
+      XLSX.writeFile(wb, `meThom-Stock-${currentMonthStr()}.xlsx`);
+      showToast('បាន Export Excel');
     }
 
     function importFromExcel(event) {
-      const file = event.target.files[0];
+      const file = event.target.files?.[0];
       if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        alert('មិនអាចអានឯកសារ Excel បានទេ! សូមពិនិត្យអ៊ីនធឺណិតរបស់អ្នក។');
-        return;
-      }
-
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = (e) => {
         try {
-          const data = new Uint8Array(e.target.result);
-          const wb = XLSX.read(data, { type: 'array' });
-
-          const mapRowToItem = (row, idx, prefix) => normalizeItem({
-            id: row['ID'] || row['id'] || `${prefix}-${Date.now()}-${idx}`,
-            brand: row['Brand'] || row['brand'] || '',
-            model: row['Model'] || row['model'] || '',
-            specs: row['Specs'] || row['specs'] || '',
-            cost: row['តម្លៃដើម ($)'] ?? row['cost'] ?? 0,
-            price: row['តម្លៃលក់ ($)'] ?? row['price'] ?? 0,
-            qty: row['ចំនួន (Qty)'] ?? row['qty'] ?? 0,
-            condition: row['ស្ថានភាព'] || row['condition'] || 'ថ្មី (New)',
-            note: row['កំណត់ចំណាំ'] || row['note'] || '',
-            image: row['Link រូបភាព'] || row['image'] || ''
-          }, idx, prefix);
-
-          let importedCount = 0;
-
-          if (wb.Sheets['Laptops']) {
-            const raw = XLSX.utils.sheet_to_json(wb.Sheets['Laptops']);
-            const valid = raw.filter(r => r['Brand'] || r['Model'] || r['brand'] || r['model']);
-            if (valid.length) {
-              stores.laptops = valid.map((r, i) => mapRowToItem(r, i, 'LP'));
-              saveLocal('laptops');
-              importedCount += valid.length;
-            }
-          }
-
-          if (wb.Sheets['Accessories']) {
-            const raw = XLSX.utils.sheet_to_json(wb.Sheets['Accessories']);
-            const valid = raw.filter(r => r['Brand'] || r['Model'] || r['brand'] || r['model']);
-            if (valid.length) {
-              stores.accessories = valid.map((r, i) => mapRowToItem(r, i, 'AC'));
-              saveLocal('accessories');
-              importedCount += valid.length;
-            }
-          }
-
-          if (importedCount > 0) {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet);
+          if (Array.isArray(rows) && rows.length) {
+            const prefix = activeTab === 'accessories' ? 'AC' : 'LP';
+            stores[activeTab] = rows.map((r, i) => normalizeItem(r, i, prefix));
+            saveLocal(activeTab);
             updateKPIs();
             renderCards();
-            scheduleSync('laptops');
-            scheduleSync('accessories');
-            showToast(`បាន Import ទំនិញចំនួន ${importedCount} ម៉ូដែល!`);
-          } else {
-            alert('រកមិនឃើញទិន្នន័យក្នុង Sheet "Laptops" ឬ "Accessories" ទេ។');
+            scheduleSync(activeTab);
+            showToast(`បាន Import ${rows.length} ជួរ`);
           }
-        } catch (err) {
-          alert('មានបញ្ហាក្នុងការអានឯកសារ Excel: ' + err.message);
-        } finally {
-          event.target.value = '';
+        } catch (_) {
+          showToast('Import Excel បរាជ័យ');
         }
+        event.target.value = '';
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // Init
     document.getElementById('monthPicker').value = currentMonthStr();
     initBackground();
     updateKPIs();
