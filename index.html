@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stock Dashboard — meThom PC Store</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -51,7 +50,6 @@
         <button type="button" onclick="openModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
           <span id="addBtnLabel">+ បន្ថែម Laptop</span>
         </button>
-        <button type="button" onclick="downloadExcelWorkbook()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm">📊 Save Excel (.xlsx)</button>
         <button type="button" onclick="loadFromSheet(true)" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-700 hover:from-emerald-600 hover:to-teal-800 text-white text-xs sm:text-sm font-medium shadow-sm">↻ Sync Sheet</button>
       </div>
     </div>
@@ -159,8 +157,8 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxkXdNDjb5ydL_MNZjV707QLybWpJTdXfpmyIXBD0573JgfcXluvRPJF3DauqdXLjU4/exec';
-    const AUTO_SYNC_ON_LOAD = true;
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqzbhHGhCugmBaH5my8k8Uk8XsGNV5UTvp1IF98tuH7g8aUoWZ0EHysxBHnfLb-hk_/exec';
+    const AUTO_SYNC_ON_LOAD = true; // បើក true វិញ ពេល Apps Script ត្រឡប់ items ត្រឹមត្រូវ
 
     const KEYS = {
       laptops: 'laptop_stock_dashboard_v3',
@@ -524,57 +522,6 @@
       stores[activeTab] = stores[activeTab].filter((i) => String(i.id) !== String(id));
       saveLocal(activeTab); updateKPIs(); renderCards(); scheduleSync(activeTab, 200);
       showToast('បានលុប');
-    }
-
-    function downloadExcelWorkbook() {
-      if (typeof XLSX === 'undefined') {
-        showToast('មិនទាន់ផ្ទុក SheetJS (ពិនិត្យអ៊ីនធឺណិត)');
-        return;
-      }
-
-      const date = new Date().toISOString().slice(0, 10);
-      const wb = XLSX.utils.book_new();
-
-      const mapItems = (list, typeLabel) => (list || []).map((item) => {
-        const cost = Number(item.cost || 0);
-        const price = Number(item.price || 0);
-        const qty = Number(item.qty || 0);
-        return {
-          'ប្រភេទ': typeLabel,
-          'ID': item.id || '',
-          'Brand': item.brand || '',
-          'Model': item.model || '',
-          'Specs': item.specs || '',
-          'តម្លៃដើម ($)': cost,
-          'តម្លៃលក់ ($)': price,
-          'ចំណេញ/គ្រឿង ($)': price - cost,
-          'ចំនួន': qty,
-          'សរុបដើម ($)': cost * qty,
-          'សរុបលក់ ($)': price * qty,
-          'ស្ថានភាព': item.condition || '',
-          'កំណត់ចំណាំ': item.note || ''
-        };
-      });
-
-      const wsLaptops = XLSX.utils.json_to_sheet(mapItems(stores.laptops, 'Laptop'));
-      const wsAccessories = XLSX.utils.json_to_sheet(mapItems(stores.accessories, 'Accessory'));
-      const wsLogs = XLSX.utils.json_to_sheet((logs || []).map((l) => ({
-        'កាលបរិច្ឆេទ': l.ts ? new Date(l.ts).toLocaleString('km-KH') : '',
-        'ខែ': l.month || '',
-        'ផ្នែក': l.tab === 'accessories' ? 'Accessories' : 'Laptops',
-        'ម៉ូដែល': l.label || '',
-        'សកម្មភាព': l.type === 'IN' ? 'យកចូល' : 'លក់ចេញ',
-        'ចំនួន': l.type === 'IN' ? Number(l.qty || 0) : -Number(l.qty || 0),
-        'តម្លៃដើម ($)': Number(l.cost || 0),
-        'តម្លៃលក់ ($)': Number(l.price || 0)
-      })));
-
-      XLSX.utils.book_append_sheet(wb, wsLaptops, 'Laptops');
-      XLSX.utils.book_append_sheet(wb, wsAccessories, 'Accessories');
-      XLSX.utils.book_append_sheet(wb, wsLogs, 'Logs');
-
-      XLSX.writeFile(wb, `meThom-PC-Store-${date}.xlsx`);
-      showToast('បាន Save តារាង Excel (.xlsx) រួចរាល់');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
