@@ -54,6 +54,7 @@
         <button type="button" onclick="openModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
           <span id="addBtnLabel">+ បន្ថែម Laptop</span>
         </button>
+        <button type="button" onclick="saveToSheet(true)" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm">💾 Save to Sheet</button>
         <button type="button" onclick="loadFromSheet(true)" class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-700 hover:from-emerald-600 hover:to-teal-800 text-white text-xs sm:text-sm font-medium shadow-sm">↻ Sync Sheet</button>
       </div>
     </div>
@@ -643,6 +644,7 @@
       updateKPIs();
       renderCards();
       closeModal();
+      saveToSheet(false);
     }
 
     function adjustQty(id, delta) {
@@ -654,6 +656,7 @@
       recordLog(activeTab, it, delta > 0 ? 'IN' : 'OUT', Math.abs(delta), it.cost, it.price);
       updateKPIs();
       renderCards();
+      saveToSheet(false);
     }
 
     function deleteItem(id) {
@@ -663,6 +666,7 @@
       updateKPIs();
       renderCards();
       showToast('បានលុបរួចរាល់!');
+      saveToSheet(false);
     }
 
     function renderMonthlyStrip() {
@@ -742,6 +746,7 @@
             updateKPIs();
             renderCards();
             showToast(`Import បាន ${rows.length} ម៉ូដែល!`);
+            saveToSheet(false);
           }
         } catch (err) {
           showToast('Import បរាជ័យ!');
@@ -749,6 +754,30 @@
         e.target.value = '';
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    async function saveToSheet(notify = false) {
+      if (!APPS_SCRIPT_URL) return;
+      setSyncStatus('កំពុង Save ទៅ Sheet...', 'syncing');
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveAll',
+            laptops: stores.laptops || [],
+            accessories: stores.accessories || [],
+            updatedAt: new Date().toISOString()
+          })
+        });
+        setSyncStatus('Save ទៅ Google Sheet រួចរាល់', 'ok');
+        if (notify) showToast('💾 បានផ្ញើទិន្នន័យទៅ Google Sheet!');
+      } catch (err) {
+        console.error('saveToSheet error:', err);
+        setSyncStatus('Save ទៅ Sheet បរាជ័យ', 'error');
+        if (notify) showToast('មិនអាច Save ទៅ Google Sheet បានទេ');
+      }
     }
 
     async function loadFromSheet(notify = false) {
