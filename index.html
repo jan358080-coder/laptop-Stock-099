@@ -577,7 +577,7 @@
     }
 
     function changeQty(id, delta) {
-      const item = stores[activeTab].find((i) => String(i.id) === String(id));
+      const item = ;
       if (!item) return;
       const prev = Number(item.qty || 0);
       const next = Math.max(0, prev + delta);
