@@ -17,13 +17,13 @@
     body.bg-dark-slate { background: radial-gradient(circle at 15% 15%, rgba(20, 184, 166, 0.22), transparent 45%), radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.18), transparent 45%), #0f172a; color: #f8fafc; background-attachment: fixed; }
     body.bg-custom-img { background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed; }
     body.bg-custom-img::before { content: ""; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); z-index: -1; pointer-events: none; }
-    .kpi-card { background: rgba(255, 255, 255, 0.80); backdrop-filter: blur(8px); border: 1.5px solid rgba(15, 118, 110, 0.45); box-shadow: 0 8px 24px rgba(15, 118, 110, 0.08); }
+    .kpi-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); border: 1.5px solid rgba(15, 118, 110, 0.45); box-shadow: 0 8px 24px rgba(15, 118, 110, 0.08); }
     .product-card { background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(15, 118, 110, 0.16); box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14); }
     @media (max-width: 768px) { body.bg-methom, body.bg-custom-img { background-attachment: scroll; } }
   </style>
 </head>
 <body class="bg-methom text-slate-900 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-teal-800/15 shadow-sm">
+  <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-teal-800/15 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <img src="./bg.methom.jpg" alt="meThom PC Store" onerror="this.style.display='none'" class="w-16 h-12 rounded-xl object-cover object-left-top border border-teal-700/25 bg-white shadow-sm" />
@@ -195,9 +195,7 @@
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqzbhHGhCugmBaH5my8k8Uk8XsGNV5UTvp1IF98tuH7g8aUoWZ0EHysxBHnfLb-hk_/exec';
-    const AUTO_SYNC_ON_LOAD = false;
 
-    // Optional hardcoded override per tab (set qty/cost to numbers to lock, or null for auto/saved)
     const KPI_OVERRIDE = {
       laptops: { qty: null, cost: null },
       accessories: { qty: null, cost: null }
@@ -208,7 +206,8 @@
       accessories: 'accessory_stock_dashboard_v1',
       logs: 'stock_movement_logs_v1',
       bg: 'laptop_stock_bg_v1',
-      kpiOverride: 'laptop_stock_kpi_override_v1'
+      kpiOverride: 'laptop_stock_kpi_override_v1',
+      activeTab: 'stock_active_tab_v1'
     };
 
     const defaultLaptops = [
@@ -229,9 +228,6 @@
     };
     let logs = loadLogs();
     let kpiOverrides = loadKpiOverrides();
-    let isDirty = { laptops: false, accessories: false };
-    let syncQueue = Promise.resolve();
-    let syncTimers = { laptops: null, accessories: null };
 
     function currentMonthStr() {
       const d = new Date();
@@ -265,7 +261,9 @@
             return parsed.map((it, i) => normalizeItem(it, i, tab === 'accessories' ? 'AC' : 'LP'));
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        console.warn('loadStore error:', e);
+      }
       return fallback.map((it, i) => normalizeItem(it, i, tab === 'accessories' ? 'AC' : 'LP'));
     }
 
@@ -368,9 +366,11 @@
       renderMonthlyStrip();
     }
 
+    // ✅ កែកំហុស syntax ត្រង់នេះរួចរាល់
     function switchTab(tab) {
-      activeTab = tab localStorage.setItem(‘activeTab’, tab);
-      const isAcc = tab === 'accessories';
+      activeTab = tab === 'accessories' ? 'accessories' : 'laptops';
+      try { localStorage.setItem(KEYS.activeTab, activeTab); } catch (_) {}
+      const isAcc = activeTab === 'accessories';
       document.getElementById('tabLaptops').className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${!isAcc ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`;
       document.getElementById('tabAccessories').className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${isAcc ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`;
       document.getElementById('pageTitle').textContent = isAcc ? 'គ្រប់គ្រងស្តុក Accessories' : 'គ្រប់គ្រងស្តុក Laptop';
@@ -385,9 +385,15 @@
       body.style.backgroundImage = '';
       if (preset === 'gradient') body.classList.add('bg-gradient-soft');
       else if (preset === 'dark') body.classList.add('bg-dark-slate');
-      else if (preset === 'custom' && customUrl) { body.classList.add('bg-custom-img'); body.style.backgroundImage = `url("${customUrl.replace(/"/g, '%22')}")`; }
-      else { preset = 'methom'; body.classList.add('bg-methom'); }
-      document.getElementById('bgPreset').value = preset;
+      else if (preset === 'custom' && customUrl) {
+        body.classList.add('bg-custom-img');
+        body.style.backgroundImage = `url("${customUrl.replace(/"/g, '%22')}")`;
+      } else {
+        preset = 'methom';
+        body.classList.add('bg-methom');
+      }
+      const sel = document.getElementById('bgPreset');
+      if (sel) sel.value = preset;
       try { localStorage.setItem(KEYS.bg, JSON.stringify({ preset, customUrl })); } catch (_) {}
     }
 
@@ -401,13 +407,22 @@
     }
 
     function initBackground() {
-      try { const saved = JSON.parse(localStorage.getItem(KEYS.bg) || '{}'); applyBackground(saved.preset || 'methom', saved.customUrl || ''); }
-      catch (_) { applyBackground('methom'); }
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.bg) || '{}');
+        applyBackground(saved.preset || 'methom', saved.customUrl || '');
+      } catch (_) {
+        applyBackground('methom');
+      }
     }
 
     function setSyncStatus(text, tone = 'neutral') {
       const el = document.getElementById('syncStatus');
-      const map = { neutral: ['text-slate-600', 'bg-slate-400'], syncing: ['text-teal-700', 'bg-teal-500'], ok: ['text-emerald-700', 'bg-emerald-500'], error: ['text-rose-600', 'bg-rose-500'] };
+      const map = {
+        neutral: ['text-slate-600', 'bg-slate-400'],
+        syncing: ['text-teal-700', 'bg-teal-500'],
+        ok: ['text-emerald-700', 'bg-emerald-500'],
+        error: ['text-rose-600', 'bg-rose-500']
+      };
       const [txtCls, dotCls] = map[tone] || map.neutral;
       el.className = `text-xs font-medium flex items-center gap-1.5 ${txtCls}`;
       el.innerHTML = `<span class="inline-block w-2 h-2 rounded-full ${dotCls}"></span><span>${escapeHtml(text)}</span>`;
@@ -432,7 +447,7 @@
     }
 
     function updateKPIs() {
-      const list = stores[activeTab];
+      const list = stores[activeTab] || [];
       const calcQty = list.reduce((s, i) => s + Number(i.qty || 0), 0);
       const calcCost = list.reduce((s, i) => s + Number(i.qty || 0) * Number(i.cost || 0), 0);
       const calcSell = list.reduce((s, i) => s + Number(i.qty || 0) * Number(i.price || 0), 0);
@@ -450,6 +465,157 @@
       document.getElementById('kpiOverrideBadge').textContent = isCustom
         ? `សង្ខេបស្តុក (បានកែផ្ទាល់ • ពិត: ${calcQty.toLocaleString()} គ្រឿង / $${calcCost.toLocaleString()})`
         : 'សង្ខេបស្តុក (គណនាស្វ័យប្រវត្តិ)';
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardGrid');
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const filter = document.getElementById('statusFilter').value;
+      const list = stores[activeTab] || [];
+
+      const filtered = list.filter((it) => {
+        const st = getStatus(it.qty);
+        if (filter !== 'ALL' && st.code !== filter) return false;
+        if (q) {
+          const text = `${it.brand} ${it.model} ${it.specs} ${it.note}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white/80 rounded-2xl border border-teal-700/20 text-slate-500">មិនមានទិន្នន័យត្រូវនឹងការស្វែងរកទេ។</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((it) => {
+        const st = getStatus(it.qty);
+        const imgHtml = it.image
+          ? `<img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.model)}" onerror="this.parentElement.innerHTML='<div class=\\'text-4xl\\'>${activeTab === 'accessories' ? '🔌' : '💻'}</div>'" class="w-full h-44 object-contain bg-slate-50 rounded-xl p-2" />`
+          : `<div class="w-full h-44 flex items-center justify-center bg-slate-50 rounded-xl text-5xl">${activeTab === 'accessories' ? '🔌' : '💻'}</div>`;
+
+        return `
+          <article class="product-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-3">
+              <div class="relative">${imgHtml}
+                <span class="absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.cls}">${st.label}</span>
+              </div>
+              <div>
+                <p class="text-[11px] font-bold tracking-wide text-teal-700 uppercase">${escapeHtml(it.brand)} • ${escapeHtml(it.condition)}</p>
+                <h3 class="text-base font-bold text-slate-900 mt-0.5">${escapeHtml(it.model)}</h3>
+                <p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHtml(it.specs)}</p>
+                ${it.note ? `<p class="text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded-lg mt-2">📝 ${escapeHtml(it.note)}</p>` : ''}
+              </div>
+            </div>
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <div class="flex items-end justify-between">
+                <div>
+                  <p class="text-[11px] text-slate-500">ដើម: $${Number(it.cost).toLocaleString()}</p>
+                  <p class="text-lg font-bold text-teal-800">$${Number(it.price).toLocaleString()}</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="adjustQty('${escapeHtml(it.id)}', -1)" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold border border-rose-200">-</button>
+                  <span class="min-w-[2.5rem] text-center font-bold text-sm text-slate-900">${it.qty}</span>
+                  <button type="button" onclick="adjustQty('${escapeHtml(it.id)}', 1)" class="w-7 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold border border-emerald-200">+</button>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="openModal('${escapeHtml(it.id)}')" class="flex-1 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">✏️ កែប្រែ</button>
+                <button type="button" onclick="deleteItem('${escapeHtml(it.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">🗑️</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openModal(id = '') {
+      const form = document.getElementById('itemForm');
+      form.reset();
+      document.getElementById('editId').value = id;
+      const isAcc = activeTab === 'accessories';
+      if (id) {
+        const it = stores[activeTab].find((x) => x.id === id);
+        if (it) {
+          document.getElementById('modalTitle').textContent = isAcc ? 'កែប្រែ Accessory' : 'កែប្រែ Laptop';
+          document.getElementById('brand').value = it.brand;
+          document.getElementById('model').value = it.model;
+          document.getElementById('specs').value = it.specs;
+          document.getElementById('cost').value = it.cost;
+          document.getElementById('price').value = it.price;
+          document.getElementById('qty').value = it.qty;
+          document.getElementById('condition').value = it.condition;
+          document.getElementById('note').value = it.note;
+          document.getElementById('image').value = it.image;
+        }
+      } else {
+        document.getElementById('modalTitle').textContent = isAcc ? 'បន្ថែម Accessory ថ្មី' : 'បន្ថែម Laptop ថ្មី';
+      }
+      const m = document.getElementById('modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const prefix = activeTab === 'accessories' ? 'AC' : 'LP';
+      const payload = {
+        id: id || `${prefix}-${Date.now()}`,
+        brand: document.getElementById('brand').value.trim(),
+        model: document.getElementById('model').value.trim(),
+        specs: document.getElementById('specs').value.trim(),
+        cost: Number(document.getElementById('cost').value || 0),
+        price: Number(document.getElementById('price').value || 0),
+        qty: Math.max(0, Math.floor(Number(document.getElementById('qty').value || 0))),
+        condition: document.getElementById('condition').value,
+        note: document.getElementById('note').value.trim(),
+        image: document.getElementById('image').value.trim()
+      };
+
+      const list = stores[activeTab];
+      const idx = list.findIndex((x) => x.id === id);
+      if (idx >= 0) {
+        const oldQty = list[idx].qty;
+        list[idx] = payload;
+        const diff = payload.qty - oldQty;
+        if (diff !== 0) recordLog(activeTab, payload, diff > 0 ? 'IN' : 'OUT', diff, payload.cost, payload.price);
+        showToast('បានកែប្រែទិន្នន័យរួចរាល់');
+      } else {
+        list.unshift(payload);
+        if (payload.qty > 0) recordLog(activeTab, payload, 'IN', payload.qty, payload.cost, payload.price);
+        showToast('បានបន្ថែមទំនិញថ្មីរួចរាល់');
+      }
+      saveLocal(activeTab);
+      updateKPIs();
+      renderCards();
+      closeModal();
+    }
+
+    function adjustQty(id, delta) {
+      const it = stores[activeTab].find((x) => x.id === id);
+      if (!it) return;
+      const next = it.qty + delta;
+      if (next < 0) return;
+      it.qty = next;
+      recordLog(activeTab, it, delta > 0 ? 'IN' : 'OUT', delta, it.cost, it.price);
+      updateKPIs();
+      renderCards();
+    }
+
+    function deleteItem(id) {
+      if (!confirm('តើអ្នកពិតជាចង់លុបទំនិញនេះមែនទេ?')) return;
+      stores[activeTab] = stores[activeTab].filter((x) => x.id !== id);
+      saveLocal(activeTab);
+      updateKPIs();
+      renderCards();
+      showToast('បានលុបទំនិញរួចរាល់');
     }
 
     function getMonthStats(month) {
@@ -484,229 +650,82 @@
         const isIn = l.type === 'IN';
         return `<tr><td class="py-2 px-3 text-slate-500">${new Date(l.ts).toLocaleString('km-KH')}</td><td class="py-2 px-3">${l.tab === 'accessories' ? 'Accessory' : 'Laptop'}</td><td class="py-2 px-3 font-semibold">${escapeHtml(l.label)}</td><td class="py-2 px-3">${isIn ? 'យកចូល' : 'លក់ចេញ'}</td><td class="py-2 px-3 text-right font-bold">${isIn ? '+' : '-'}${l.qty}</td><td class="py-2 px-3 text-right">$${(isIn ? l.qty * l.cost : l.qty * l.price).toLocaleString()}</td></tr>`;
       }).join('') : '<tr><td colspan="6" class="py-6 text-center text-slate-400">មិនទាន់មានប្រតិបត្តិការ</td></tr>';
-      const m = document.getElementById('reportModal'); m.classList.remove('hidden'); m.classList.add('flex');
-    }
-
-    function closeReportModal() { const m = document.getElementById('reportModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-
-    function renderCards() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filter = document.getElementById('statusFilter').value;
-      const grid = document.getElementById('cardGrid');
-      const list = stores[activeTab].filter((item) => {
-        const textOk = !q || [item.brand, item.model, item.specs, item.note].join(' ').toLowerCase().includes(q);
-        const st = getStatus(Number(item.qty || 0)).code;
-        return textOk && (filter === 'ALL' || st === filter);
-      });
-      if (!list.length) {
-        grid.innerHTML = '<div class="col-span-full bg-white/95 rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">មិនមានទិន្នន័យត្រូវនឹងការស្វែងរក</div>';
-        return;
-      }
-      grid.innerHTML = list.map((item) => {
-        const st = getStatus(Number(item.qty || 0));
-        const margin = Number(item.price || 0) - Number(item.cost || 0);
-        return `
-          <article class="product-card text-slate-900 rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div>
-              ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.model)}" class="w-full h-44 object-cover rounded-xl mb-3.5 bg-slate-100" onerror="this.style.display='none'" />` : ''}
-              <div class="flex items-start justify-between gap-2">
-                <div><p class="text-[11px] font-bold text-slate-500 uppercase">${escapeHtml(item.brand)}</p><h3 class="text-xl font-bold text-slate-900">${escapeHtml(item.model)}</h3></div>
-                <span class="text-xs font-semibold px-3 py-1 rounded-full ${st.cls}">${st.label}</span>
-              </div>
-              <p class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5 mt-3">${escapeHtml(item.specs)}</p>
-              <p class="text-xs text-slate-500 mt-2.5">${escapeHtml(item.condition)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</p>
-            </div>
-            <div class="pt-3 border-t border-slate-100 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div><span class="text-2xl font-bold text-slate-900">$${Number(item.price || 0).toLocaleString()}</span><p class="text-[11px] text-slate-500">ដើម: $${Number(item.cost || 0).toLocaleString()} • <span class="${margin >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-semibold">${margin >= 0 ? '+' : ''}$${margin.toLocaleString()}</span></p></div>
-                <div class="inline-flex items-center gap-2 bg-slate-100 rounded-xl p-1 border border-slate-200/70">
-                  <button type="button" onclick="changeQty('${escapeHtml(item.id)}', -1)" class="w-8 h-8 rounded-lg bg-white text-slate-700 font-bold">-</button>
-                  <span class="w-7 text-center text-sm font-bold text-slate-900">${Number(item.qty || 0)}</span>
-                  <button type="button" onclick="changeQty('${escapeHtml(item.id)}', 1)" class="w-8 h-8 rounded-lg bg-white text-slate-700 font-bold">+</button>
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <button type="button" onclick="editItem('${escapeHtml(item.id)}')" class="flex-1 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold">✏️ កែសម្រួល</button>
-                <button type="button" onclick="deleteItem('${escapeHtml(item.id)}')" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 text-xs font-semibold">🗑️ លុប</button>
-              </div>
-            </div>
-          </article>`;
-      }).join('');
-    }
-
-    function scheduleSync(tab, delay = 350) {
-      isDirty[tab] = true;
-      saveLocal(tab);
-      clearTimeout(syncTimers[tab]);
-      syncTimers[tab] = setTimeout(() => enqueueSync(tab), delay);
-    }
-
-    function enqueueSync(tab) {
-      if (!APPS_SCRIPT_URL) return;
-      const snapshot = JSON.parse(JSON.stringify(stores[tab]));
-      syncQueue = syncQueue.then(async () => {
-        setSyncStatus('កំពុង Sync...', 'syncing');
-        try {
-          const body = new URLSearchParams({ action: 'saveAll', tab, items: JSON.stringify(snapshot), logs: JSON.stringify(logs.slice(0, 200)) });
-          const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body });
-          const data = await res.json();
-          if (!res.ok || !data?.ok) throw new Error();
-          if (JSON.stringify(stores[tab]) === JSON.stringify(snapshot)) isDirty[tab] = false;
-          setSyncStatus('Sync ជាមួយ Sheet រួច', 'ok');
-        } catch (_) { setSyncStatus('រក្សាក្នុង Browser', 'error'); }
-      });
-    }
-
-    async function loadFromSheet(force = false) {
-      if (!APPS_SCRIPT_URL) return;
-      setSyncStatus('កំពុងទាញ...', 'syncing');
-      try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=list&tab=${activeTab}`, { cache: 'no-store' });
-        const data = await res.json();
-        if (data && Array.isArray(data.items) && data.items.length > 0) {
-          if (isDirty[activeTab] && !force) return;
-          stores[activeTab] = data.items.map((it, i) => normalizeItem(it, i, activeTab === 'accessories' ? 'AC' : 'LP'));
-          saveLocal(activeTab);
-          updateKPIs();
-          renderCards();
-          setSyncStatus('ទិន្នន័យថ្មីពី Sheet', 'ok');
-        } else {
-          setSyncStatus('ប្រើទិន្នន័យក្នុង Browser', 'neutral');
-        }
-      } catch (_) { setSyncStatus('ប្រើទិន្នន័យក្នុង Browser', 'neutral'); }
-    }
-
-    function changeQty(id, delta) {
-      const item = ;
-      if (!item) return;
-      const prev = Number(item.qty || 0);
-      const next = Math.max(0, prev + delta);
-      if (next === prev) return;
-      item.qty = next;
-      recordLog(activeTab, item, delta > 0 ? 'IN' : 'OUT', delta, item.cost, item.price);
-      updateKPIs();
-      renderCards();
-      scheduleSync(activeTab);
-    }
-
-    function openModal(item = null) {
-      document.getElementById('modalTitle').textContent = item
-        ? (activeTab === 'accessories' ? 'កែសម្រួល Accessory' : 'កែសម្រួល Laptop')
-        : (activeTab === 'accessories' ? 'បន្ថែម Accessory ថ្មី' : 'បន្ថែម Laptop ថ្មី');
-      document.getElementById('editId').value = item ? item.id : '';
-      document.getElementById('brand').value = item ? item.brand : '';
-      document.getElementById('model').value = item ? item.model : '';
-      document.getElementById('specs').value = item ? item.specs : '';
-      document.getElementById('cost').value = item ? item.cost : '';
-      document.getElementById('price').value = item ? item.price : '';
-      document.getElementById('qty').value = item ? item.qty : 1;
-      document.getElementById('condition').value = item ? item.condition : 'ថ្មី (New)';
-      document.getElementById('note').value = item ? item.note : '';
-      document.getElementById('image').value = item ? item.image : '';
-      const m = document.getElementById('modal');
+      const m = document.getElementById('reportModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
     }
 
-    function closeModal() {
-      const m = document.getElementById('modal');
+    function closeReportModal() {
+      const m = document.getElementById('reportModal');
       m.classList.add('hidden');
       m.classList.remove('flex');
     }
 
-    function editItem(id) {
-      const item = stores[activeTab].find((i) => String(i.id) === String(id));
-      if (item) openModal(item);
-    }
-
-    function deleteItem(id) {
-      if (!confirm('តើអ្នកប្រាកដជាចង់លុបទំនិញនេះមែនទេ?')) return;
-      stores[activeTab] = stores[activeTab].filter((i) => String(i.id) !== String(id));
-      saveLocal(activeTab);
-      updateKPIs();
-      renderCards();
-      scheduleSync(activeTab);
-      showToast('បានលុបទំនិញ');
-    }
-
-    function saveItem(e) {
-      e.preventDefault();
-      const editId = document.getElementById('editId').value;
-      const prefix = activeTab === 'accessories' ? 'AC' : 'LP';
-      const payload = normalizeItem({
-        id: editId || `${prefix}-${Date.now()}`,
-        brand: document.getElementById('brand').value,
-        model: document.getElementById('model').value,
-        specs: document.getElementById('specs').value,
-        cost: Number(document.getElementById('cost').value),
-        price: Number(document.getElementById('price').value),
-        qty: Number(document.getElementById('qty').value),
-        condition: document.getElementById('condition').value,
-        note: document.getElementById('note').value,
-        image: document.getElementById('image').value
-      }, 0, prefix);
-
-      const idx = stores[activeTab].findIndex((i) => String(i.id) === String(editId));
-      if (idx >= 0) {
-        const prevQty = Number(stores[activeTab][idx].qty || 0);
-        stores[activeTab][idx] = payload;
-        const diff = payload.qty - prevQty;
-        if (diff !== 0) recordLog(activeTab, payload, diff > 0 ? 'IN' : 'OUT', diff, payload.cost, payload.price);
-      } else {
-        stores[activeTab].unshift(payload);
-        if (payload.qty > 0) recordLog(activeTab, payload, 'IN', payload.qty, payload.cost, payload.price);
-      }
-
-      saveLocal(activeTab);
-      updateKPIs();
-      renderCards();
-      closeModal();
-      scheduleSync(activeTab);
-      showToast('បានរក្សាទុកទំនិញ');
-    }
-
     function exportToExcel() {
+      if (typeof XLSX === 'undefined') { showToast('មិនអាច Export បានទេ (XLSX library មិនទាន់ផ្ទុក)'); return; }
       const wb = XLSX.utils.book_new();
-      const lpSheet = XLSX.utils.json_to_sheet(stores.laptops);
-      const acSheet = XLSX.utils.json_to_sheet(stores.accessories);
-      XLSX.utils.book_append_sheet(wb, lpSheet, 'Laptops');
-      XLSX.utils.book_append_sheet(wb, acSheet, 'Accessories');
-      XLSX.writeFile(wb, `meThom-Stock-${currentMonthStr()}.xlsx`);
-      showToast('បាន Export Excel');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stores.laptops), 'Laptops');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(stores.accessories), 'Accessories');
+      XLSX.writeFile(wb, `meThom_Stock_${currentMonthStr()}.xlsx`);
+      showToast('បាន Export ជា Excel រួចរាល់');
     }
 
-    function importFromExcel(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
+    function importFromExcel(e) {
+      const file = e.target.files?.[0];
+      if (!file || typeof XLSX === 'undefined') return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = (ev) => {
         try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-          const firstSheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(firstSheet);
+          const wb = XLSX.read(ev.target.result, { type: 'array' });
+          const sheetName = wb.SheetNames[0];
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName]);
           if (Array.isArray(rows) && rows.length) {
-            const prefix = activeTab === 'accessories' ? 'AC' : 'LP';
-            stores[activeTab] = rows.map((r, i) => normalizeItem(r, i, prefix));
+            stores[activeTab] = rows.map((r, i) => normalizeItem(r, i, activeTab === 'accessories' ? 'AC' : 'LP'));
             saveLocal(activeTab);
             updateKPIs();
             renderCards();
-            scheduleSync(activeTab);
-            showToast(`បាន Import ${rows.length} ជួរ`);
+            showToast(`បាន Import ចំនួន ${rows.length} ម៉ូដែល!`);
           }
-        } catch (_) {
-          showToast('Import Excel បរាជ័យ');
+        } catch (err) {
+          showToast('File Excel មិនត្រឹមត្រូវទេ');
         }
-        event.target.value = '';
+        e.target.value = '';
       };
       reader.readAsArrayBuffer(file);
     }
 
-    document.getElementById('monthPicker').value = currentMonthStr();
-    initBackground();
-    updateKPIs();
-    renderMonthlyStrip();
-    renderCards();
-    if (AUTO_SYNC_ON_LOAD) loadFromSheet(false);
+    async function loadFromSheet(showMsg = false) {
+      setSyncStatus('កំពុងទាញពី Google Sheet...', 'syncing');
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?tab=${encodeURIComponent(activeTab)}`);
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          stores[activeTab] = data.map((it, i) => normalizeItem(it, i, activeTab === 'accessories' ? 'AC' : 'LP'));
+          saveLocal(activeTab);
+          updateKPIs();
+          renderCards();
+          setSyncStatus('Sync ជោគជ័យ', 'ok');
+          if (showMsg) showToast('បានទាញទិន្នន័យពី Sheet រួចរាល់');
+        } else {
+          setSyncStatus('រួចរាល់ (Local Browser)', 'ok');
+        }
+      } catch (err) {
+        setSyncStatus('Sync បរាជ័យ (ប្រើ Local)', 'error');
+        if (showMsg) showToast('មិនអាចភ្ជាប់ Google Sheet បានទេ');
+      }
+    }
+
+    // ✅ ចាប់ផ្ដើមដំណើរការ Website ពេល Refresh ដោយសុវត្ថិភាព
+    window.addEventListener('DOMContentLoaded', () => {
+      initBackground();
+      const mp = document.getElementById('monthPicker');
+      if (mp) mp.value = currentMonthStr();
+      let savedTab = 'laptops';
+      try { savedTab = localStorage.getItem(KEYS.activeTab) || 'laptops'; } catch (_) {}
+      switchTab(savedTab);
+      renderMonthlyStrip();
+    });
   </script>
 </body>
 </html>
