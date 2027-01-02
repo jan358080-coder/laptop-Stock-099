@@ -369,7 +369,7 @@
     }
 
     function switchTab(tab) {
-      activeTab = tab;
+      activeTab = tab localStorage.setItem(‘activeTab’, tab);
       const isAcc = tab === 'accessories';
       document.getElementById('tabLaptops').className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${!isAcc ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`;
       document.getElementById('tabAccessories').className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${isAcc ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`;
