@@ -207,7 +207,8 @@
       logs: 'stock_movement_logs_v1',
       bg: 'laptop_stock_bg_v1',
       kpiOverride: 'laptop_stock_kpi_override_v1',
-      activeTab: 'stock_active_tab_v1'
+      activeTab: 'stock_active_tab_v1',
+      initialized: 'stock_initialized_v1'
     };
 
     const defaultLaptops = [
@@ -252,18 +253,41 @@
       };
     }
 
+    function getInitializedMap() {
+      try {
+        const raw = localStorage.getItem(KEYS.initialized);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          laptops: Boolean(parsed?.laptops),
+          accessories: Boolean(parsed?.accessories)
+        };
+      } catch (_) {
+        return { laptops: false, accessories: false };
+      }
+    }
+
+    function markTabInitialized(tab) {
+      try {
+        const map = getInitializedMap();
+        map[tab] = true;
+        localStorage.setItem(KEYS.initialized, JSON.stringify(map));
+      } catch (_) {}
+    }
+
     function loadStore(tab, fallback) {
+      const initMap = getInitializedMap();
       try {
         const raw = localStorage.getItem(KEYS[tab]);
-        if (raw) {
+        if (raw !== null) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) {
+          if (Array.isArray(parsed)) {
             return parsed.map((it, i) => normalizeItem(it, i, tab === 'accessories' ? 'AC' : 'LP'));
           }
         }
       } catch (e) {
         console.warn('loadStore error:', e);
       }
+      if (initMap[tab]) return [];
       return fallback.map((it, i) => normalizeItem(it, i, tab === 'accessories' ? 'AC' : 'LP'));
     }
 
@@ -342,6 +366,7 @@
 
     function saveLocal(tab) {
       try {
+        markTabInitialized(tab);
         localStorage.setItem(KEYS[tab], JSON.stringify(stores[tab]));
         localStorage.setItem(KEYS.logs, JSON.stringify(logs));
       } catch (_) {}
@@ -366,7 +391,6 @@
       renderMonthlyStrip();
     }
 
-    // ✅ កែកំហុស syntax ត្រង់នេះរួចរាល់
     function switchTab(tab) {
       activeTab = tab === 'accessories' ? 'accessories' : 'laptops';
       try { localStorage.setItem(KEYS.activeTab, activeTab); } catch (_) {}
@@ -611,8 +635,9 @@
 
     function deleteItem(id) {
       if (!confirm('តើអ្នកពិតជាចង់លុបទំនិញនេះមែនទេ?')) return;
-      stores[activeTab] = stores[activeTab].filter((x) => x.id !== id);
-      saveLocal(activeTab);
+      const tab = activeTab;
+      stores[tab] = stores[tab].filter((x) => x.id !== id);
+      saveLocal(tab);
       updateKPIs();
       renderCards();
       showToast('បានលុបទំនិញរួចរាល់');
@@ -716,7 +741,6 @@
       }
     }
 
-    // ✅ ចាប់ផ្ដើមដំណើរការ Website ពេល Refresh ដោយសុវត្ថិភាព
     window.addEventListener('DOMContentLoaded', () => {
       initBackground();
       const mp = document.getElementById('monthPicker');
